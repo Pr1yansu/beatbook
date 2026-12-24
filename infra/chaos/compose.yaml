@@ -1,0 +1,7 @@
+# Laid over the main compose file by scripts/chaos.sh. The name matters: the lab refuses any other database.
+services:
+  postgres:
+    environment:
+      POSTGRES_DB: beatbook_chaos
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U beatbook_owner -d beatbook_chaos
