@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-google-sans), system-ui, sans-serif;
+
+  --color-ink: #1f1f1f;
+  --color-muted: #4a5058;
+  --color-surface: #f0f4f9;
+  --color-row: #f6f8fc;
+  --color-quiet: #e3eaf4;
+  --color-selected: #c2e7ff;
+  --color-primary: #0b57d0;
+  --color-primary-dark: #0842a0;
+  --color-danger: #b3261e;
+
+  /* Pale fills, each with the text colour that is readable on it. */
+  --color-sky: #d3e3fd;
+  --color-on-sky: #041e49;
+  --color-violet: #e9ddff;
+  --color-on-violet: #2b0a5e;
+  --color-butter: #ffe9a6;
+  --color-on-butter: #4a3300;
+  --color-mint: #c4eed0;
+  --color-on-mint: #0a3818;
+  --color-peach: #ffdfd8;
+  --color-on-peach: #5c1a10;
+}
+
+@layer base {
+  body {
+    @apply bg-surface text-ink;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,140 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useConflicts } from "@/features/conflicts/conflicts";
+import { NotificationBell } from "@/features/notifications/NotificationBell";
+import {
+  canSeePipeline,
+  isAdmin,
+  plansRoutes,
+  roleNames,
+  seesOrders,
+  seesReports,
+  settlesConflicts,
+  signOut,
+  useMe,
+  type User,
+} from "@/features/session/session";
+import { Avatar } from "./Avatar";
+import { Icon, type IconName } from "./Icon";
+import { Logo } from "./Logo";
+import { Notice } from "./Notice";
+
+/** The frame around every signed-in page. Pages inside it can count on the user being loaded. */
+export function Shell({ children }: { children: React.ReactNode }) {
+  const me = useMe();
+
+  if (me.error) {
+    return (
+      <main className="mx-auto max-w-lg p-6 pt-24">
+        <Notice action={{ label: "Try again", onClick: () => me.refetch() }}>{me.error.message}</Notice>
+      </main>
+    );
+  }
+  if (!me.data) {
+    return <p className="p-10 text-muted">Loading…</p>;
+  }
+
+  return (
+    <div className="lg:grid lg:min-h-dvh lg:grid-cols-[268px_minmax(0,1fr)]">
+      <header className="flex flex-wrap items-center justify-between gap-3 p-4 lg:sticky lg:top-0 lg:h-dvh lg:flex-col lg:flex-nowrap lg:items-stretch lg:justify-start lg:p-3 lg:pt-6">
+        <div className="flex flex-1 items-center justify-between lg:mb-7 lg:flex-none lg:pl-3">
+          <Logo />
+          <NotificationBell />
+        </div>
+        <Navigation user={me.data} />
+        <Profile user={me.data} />
+      </header>
+      <main className="min-w-0 p-4 pt-0 lg:p-5 lg:pt-8 lg:pl-2">{children}</main>
+    </div>
+  );
+}
+
+function Navigation({ user }: { user: User }) {
+  return (
+    <nav
+      aria-label="Main"
+      className="order-last -mx-4 flex w-screen gap-1.5 overflow-x-auto px-4 lg:order-none lg:mx-0 lg:w-full lg:flex-col lg:overflow-visible lg:px-0"
+    >
+      {seesReports(user) && <NavLink href="/today" icon="home" label="Today" />}
+      {seesReports(user) && <NavLink href="/sales" icon="sales" label="Sales" />}
+      {seesOrders(user) && <NavLink href="/orders" icon="orders" label="Orders" />}
+      {canSeePipeline(user) && <NavLink href="/pipeline" icon="pipeline" label="Pipeline" />}
+      <NavLink href="/customers" icon="customers" label="Customers" />
+      {plansRoutes(user) && <NavLink href="/routes" icon="route" label="Routes" />}
+      {settlesConflicts(user) && <ConflictsLink />}
+      {seesOrders(user) && <NavLink href="/products" icon="products" label="Products" />}
+      {isAdmin(user) && <NavLink href="/people" icon="customers" label="People" />}
+      {isAdmin(user) && <NavLink href="/chaos" icon="lab" label="Chaos lab" />}
+    </nav>
+  );
+}
+
+function ConflictsLink() {
+  const conflicts = useConflicts();
+  return <NavLink href="/conflicts" icon="conflict" label="Conflicts" badge={conflicts.data?.length} />;
+}
+
+type NavLinkProps = { href: string; icon: IconName; label: string; badge?: number };
+
+function NavLink({ href, icon, label, badge = 0 }: NavLinkProps) {
+  const active = usePathname().startsWith(href);
+  const link = useRef<HTMLAnchorElement>(null);
+
+  // On a phone the menu scrolls sideways, so bring the current page into view.
+  useEffect(() => {
+    if (active) link.current?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [active]);
+
+  return (
+    <Link
+      ref={link}
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={`flex min-h-13 shrink-0 items-center gap-3.5 rounded-full px-5 transition-colors ${
+        active ? "bg-selected font-semibold text-on-sky" : "font-medium text-muted hover:bg-quiet"
+      }`}
+    >
+      <Icon name={icon} />
+      {label}
+      {badge > 0 && (
+        <span className="relative ml-auto grid size-7 place-items-center rounded-full bg-danger text-sm font-bold text-white">
+          {badge}
+          <span className="sr-only"> waiting</span>
+        </span>
+      )}
+    </Link>
+  );
+}
+
+function Profile({ user }: { user: User }) {
+  async function leave() {
+    await signOut().catch(() => {});
+    // A full page load drops everything this person had on screen or in memory.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/login");
+  }
+
+  return (
+    <div className="flex items-center gap-2 rounded-full bg-white p-1.5 lg:mt-auto lg:p-2">
+      <Avatar name={user.name} />
+      <div className="hidden min-w-0 flex-1 lg:block">
+        <p className="truncate font-semibold">{user.name}</p>
+        <p className="truncate text-[13px] text-muted">
+          {[roleNames[user.role], user.area].filter(Boolean).join(", ")}
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={leave}
+        aria-label="Sign out"
+        title="Sign out"
+        className="grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-surface"
+      >
+        <Icon name="logout" size={20} />
+      </button>
+    </div>
+  );
+}
