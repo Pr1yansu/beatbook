@@ -1,0 +1,32 @@
+# Puts the API on Render's free plan. In Render: New, Blueprint, this repository.
+# It asks only for the two Neon values and makes the other secrets itself. See docs/free-hosting.md.
+services:
+  - type: web
+    name: beatbook-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: ./apps/api
+    healthCheckPath: /actuator/health/liveness
+    # Waits for GitHub Actions, so a broken commit never goes live.
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - apps/api/**
+    envVars:
+      - key: DATABASE_HOST
+        sync: false
+      - key: DATABASE_OWNER_PASSWORD
+        sync: false
+      - key: DATABASE_APP_PASSWORD
+        generateValue: true
+      - key: TOKEN_SECRET
+        generateValue: true
+      - key: SPRING_PROFILES_ACTIVE
+        value: demo
+      - key: PORT
+        value: 8080
+      # Quicker to start on a tenth of a processor.
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:TieredStopAtLevel=1

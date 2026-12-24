@@ -1,0 +1,12 @@
+# Caddy fetches and renews the certificates by itself.
+{$WEB_ADDRESS} {
+	encode
+	reverse_proxy web:3000
+}
+
+# The phone app and WhatsApp's webhook talk to the API directly.
+{$API_ADDRESS} {
+	encode
+	respond /actuator/* 404
+	reverse_proxy api:8080
+}

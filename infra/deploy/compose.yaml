@@ -1,0 +1,78 @@
+# One small server: Postgres, the API, the web app, and Caddy for HTTPS.
+# Copy .env.example to .env beside this file, fill it in, then from the repository root:
+#
+#   docker compose --env-file infra/deploy/.env -f infra/deploy/compose.yaml up -d --build --wait
+#
+# Only Caddy is reachable from outside. A missing value stops the start instead of falling back to a default.
+name: beatbook-live
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: beatbook
+      POSTGRES_USER: beatbook_owner
+      POSTGRES_PASSWORD: ${DATABASE_OWNER_PASSWORD:?Set it in .env}
+      DATABASE_APP_PASSWORD: ${DATABASE_APP_PASSWORD:?Set it in .env}
+    volumes:
+      - ./create-app-user.sh:/docker-entrypoint-initdb.d/create-app-user.sh:ro
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U beatbook_owner -d beatbook
+      interval: 5s
+      retries: 20
+
+  api:
+    build: ../../apps/api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/beatbook
+      DATABASE_OWNER_PASSWORD: ${DATABASE_OWNER_PASSWORD:?Set it in .env}
+      DATABASE_APP_PASSWORD: ${DATABASE_APP_PASSWORD:?Set it in .env}
+      TOKEN_SECRET: ${TOKEN_SECRET:?Set it in .env}
+      SPRING_FLYWAY_LOCATIONS: ${MIGRATIONS:-classpath:db/migration}
+      WHATSAPP_PROVIDER: ${WHATSAPP_PROVIDER:-fake}
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}
+      WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: wget -q -O /dev/null http://127.0.0.1:8080/actuator/health
+      interval: 5s
+      retries: 40
+
+  web:
+    build: ../../apps/web
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:8080
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: wget -q -O /dev/null http://127.0.0.1:3000/login
+      interval: 5s
+      retries: 20
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      WEB_ADDRESS: ${WEB_ADDRESS:?Set it in .env}
+      API_ADDRESS: ${API_ADDRESS:?Set it in .env}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  caddy-data:
