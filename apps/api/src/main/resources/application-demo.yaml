@@ -1,0 +1,20 @@
+# For the public demo, on a free database that is only free while it can fall asleep.
+# So nothing here talks to the database unless somebody is using the app.
+spring:
+  datasource:
+    url: jdbc:postgresql://${DATABASE_HOST}/${DATABASE_NAME:neondb}?sslmode=${DATABASE_SSL:require}
+    hikari:
+      minimum-idle: 0
+      idle-timeout: 60000
+      keepalive-time: 0
+      maximum-pool-size: 5
+  flyway:
+    user: ${DATABASE_OWNER_USER:neondb_owner}
+    locations: classpath:db/migration,classpath:db/demo,classpath:db/hosted
+    placeholders:
+      app_password: ${DATABASE_APP_PASSWORD}
+
+beatbook:
+  whatsapp:
+    pretend-replies: true
+    send-every: 6h

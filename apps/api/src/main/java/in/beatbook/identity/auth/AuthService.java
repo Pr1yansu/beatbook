@@ -1,0 +1,110 @@
+package in.beatbook.identity.auth;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
+
+import in.beatbook.identity.people.Person;
+import in.beatbook.identity.people.PersonRepository;
+import in.beatbook.identity.people.PersonView;
+import in.beatbook.shared.IndianMobile;
+import in.beatbook.tenancy.TenantContext;
+
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/**
+ * Login and refresh both start without knowing the organisation. They find it first,
+ * enter it, and only then open a transaction, so the usual tenant checks apply.
+ */
+@Service
+class AuthService {
+
+    private final JdbcClient jdbc;
+    private final PersonRepository people;
+    private final PasswordEncoder pins;
+    private final AccessTokens accessTokens;
+    private final RefreshTokens refreshTokens;
+    private final TransactionTemplate transaction;
+    private final Clock clock;
+    private final String unusedHash;
+
+    AuthService(JdbcClient jdbc, PersonRepository people, PasswordEncoder pins, AccessTokens accessTokens,
+            RefreshTokens refreshTokens, TransactionTemplate transaction, Clock clock) {
+        this.jdbc = jdbc;
+        this.people = people;
+        this.pins = pins;
+        this.accessTokens = accessTokens;
+        this.refreshTokens = refreshTokens;
+        this.transaction = transaction;
+        this.clock = clock;
+        this.unusedHash = pins.encode("0000");
+    }
+
+    Session login(String phone, String pin) {
+        Optional<LoginMatch> match = jdbc.sql("select user_id, org_id from find_login(:phone)")
+                .param("phone", IndianMobile.normalize(phone))
+                .query(LoginMatch.class)
+                .optional();
+
+        if (match.isEmpty()) {
+            // Take as long as a real check, so timing does not reveal which numbers exist.
+            pins.matches(pin, unusedHash);
+            throw new LoginFailedException();
+        }
+
+        // The failed attempt has to be saved, so the transaction returns empty and does not throw.
+        try (var ignored = TenantContext.enter(match.get().orgId())) {
+            return transaction.execute(status -> checkPin(match.get().userId(), pin))
+                    .orElseThrow(LoginFailedException::new);
+        }
+    }
+
+    Session refresh(String rawToken) {
+        UUID orgId = refreshTokens.organizationOf(rawToken).orElseThrow(LoginFailedException::new);
+
+        try (var ignored = TenantContext.enter(orgId)) {
+            return transaction.execute(status -> exchange(rawToken)).orElseThrow(LoginFailedException::new);
+        }
+    }
+
+    void logout(String rawToken) {
+        refreshTokens.revoke(rawToken);
+    }
+
+    private Optional<Session> checkPin(UUID userId, String pin) {
+        Instant now = clock.instant();
+        Person person = people.findForLogin(userId).orElseThrow();
+        boolean pinMatches = pins.matches(pin, person.getPinHash());
+
+        if (person.isLocked(now)) {
+            return Optional.empty();
+        }
+        if (!pinMatches) {
+            person.wrongPin(now);
+            return Optional.empty();
+        }
+        person.loggedIn();
+        return Optional.of(session(person, refreshTokens.startFamily(person)));
+    }
+
+    private Optional<Session> exchange(String rawToken) {
+        return refreshTokens.redeem(rawToken)
+                .flatMap(token -> people.findById(token.getUserId())
+                        .filter(Person::isActive)
+                        .map(person -> session(person, refreshTokens.continueFamily(person, token.getFamilyId()))));
+    }
+
+    private Session session(Person person, String refreshToken) {
+        return new Session(accessTokens.issueFor(person), refreshToken, PersonView.of(person));
+    }
+
+    record Session(String accessToken, String refreshToken, PersonView user) {
+    }
+
+    private record LoginMatch(UUID userId, UUID orgId) {
+    }
+}

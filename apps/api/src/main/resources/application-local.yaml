@@ -1,0 +1,14 @@
+# For your own machine only. These values match compose.yaml and protect nothing.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5544/beatbook
+    password: local-app
+  flyway:
+    password: local-owner
+    locations: classpath:db/migration,classpath:db/demo
+
+beatbook:
+  tokens:
+    secret: local-only-secret-that-is-long-enough-for-hs256
+  whatsapp:
+    pretend-replies: true

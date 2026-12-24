@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: beatbook-api
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_APP_USER:beatbook_app}
+    password: ${DATABASE_APP_PASSWORD}
+  # Migrations run as the table owner. The app itself connects as a weaker user,
+  # because Postgres does not apply row-level security to the owner.
+  flyway:
+    url: ${spring.datasource.url}
+    user: ${DATABASE_OWNER_USER:beatbook_owner}
+    password: ${DATABASE_OWNER_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+beatbook:
+  tokens:
+    secret: ${TOKEN_SECRET}
+    access-lifetime: 15m
+    refresh-lifetime: 30d
+  whatsapp:
+    provider: ${WHATSAPP_PROVIDER:fake}
+    send-every: 30s
+    pretend-replies: false
+    access-token: ${WHATSAPP_ACCESS_TOKEN:}
+    app-secret: ${WHATSAPP_APP_SECRET:}
+    verify-token: ${WHATSAPP_VERIFY_TOKEN:}
