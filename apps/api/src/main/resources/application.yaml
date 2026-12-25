@@ -8,6 +8,8 @@ spring:
   # Migrations run as the table owner. The app itself connects as a weaker user,
   # because Postgres does not apply row-level security to the owner.
   flyway:
+    # The second one lets databases start that still remember a demo file we have deleted since.
+    ignore-migration-patterns: "*:future,repeatable:missing"
     url: ${spring.datasource.url}
     user: ${DATABASE_OWNER_USER:beatbook_owner}
     password: ${DATABASE_OWNER_PASSWORD}
