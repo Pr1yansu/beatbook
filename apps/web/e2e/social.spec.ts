@@ -16,7 +16,7 @@ test("an account is connected with the PIN once, and is enough after that", asyn
   await agreeAs(page, account);
 
   await expect(page.getByRole("status")).toContainText(`connect ${account} (Google)`);
-  await page.getByLabel("Mobile number").fill(people.office);
+  await page.getByLabel("Mobile number").fill(people.clerk);
   await page.getByLabel("PIN").fill("1234");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
@@ -25,7 +25,7 @@ test("an account is connected with the PIN once, and is enough after that", asyn
   await expect(page).toHaveURL("/login");
   await page.getByRole("link", { name: "Google" }).click();
   await agreeAs(page, account);
-  await expect(page.getByRole("link", { name: "Vikram" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Omkar" })).toBeVisible();
 });
 
 test("somebody who is still signed in with their PIN is not asked for it again", async ({ page }) => {
@@ -33,7 +33,7 @@ test("somebody who is still signed in with their PIN is not asked for it again",
   // The page was left open, and they signed in in another tab since.
   await page.goto("/login");
   await expect(page.getByRole("link", { name: "Google" })).toBeVisible();
-  await signInAs(page, "manager");
+  await signInAs(page, "lead");
   await page.getByRole("link", { name: "Google" }).click();
   await agreeAs(page, account);
   await expect(page).toHaveURL("/account?connected=google");
@@ -46,14 +46,14 @@ test("somebody who is still signed in with their PIN is not asked for it again",
 });
 
 test("somebody who used their PIN here before only types the PIN", async ({ page }) => {
-  await signInAs(page, "office");
+  await signInAs(page, "clerk");
   await call(page, "/session", "DELETE");
   await page.goto("/login");
   await expect(page.getByLabel("Mobile number")).toHaveValue("");
   await page.getByRole("link", { name: "GitHub" }).click();
   await agreeAs(page, newAccount());
 
-  await expect(page.getByLabel("Mobile number")).toHaveValue(people.office);
+  await expect(page.getByLabel("Mobile number")).toHaveValue(people.clerk);
   await expect(page.getByLabel("PIN")).toBeFocused();
   await page.keyboard.type("1234");
   await page.keyboard.press("Enter");
@@ -73,7 +73,7 @@ test("an account that belongs to somebody else at this computer is not connected
 test("accounts are connected and disconnected on the account page", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const account = `somebody.with.a.rather.long.name.${newAccount()}`;
-  await signInAs(page, "admin");
+  await signInAs(page, "trader");
   await page.goto("/account");
   await page.getByRole("link", { name: "Connect Facebook" }).click();
   await agreeAs(page, account);

@@ -1,3 +1,5 @@
+import { goTo } from "./goTo";
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -18,8 +20,7 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
   }
 
   if (response.status === 401 && path !== "/session") {
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- clears all state
-    window.location.assign("/login");
+    goTo("/login");
   }
   if (!response.ok) {
     const problem = await response.json().catch(() => ({}));

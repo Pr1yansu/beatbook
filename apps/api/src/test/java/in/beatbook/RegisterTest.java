@@ -30,7 +30,7 @@ class RegisterTest extends SocialTest {
         asOwner().sql("delete from company_request").update();
         PretendMail.reset();
         String ownerPhone = createPerson(createOrganization("Beatbook"), "ADMIN");
-        asOwner().sql("insert into platform_owner (phone, added) values (?, 'SETTING')").param(ownerPhone).update();
+        asOwner().sql("insert into platform_owner (phone) values (?)").param(ownerPhone).update();
         owner = tokenOf(ownerPhone);
         phone = "9700" + NEXT_PHONE.incrementAndGet();
     }
@@ -93,17 +93,12 @@ class RegisterTest extends SocialTest {
     void nobodyElseSeesOrDecidesRequests() {
         register("Satara Agencies", phone, null);
         String request = first(owner);
-        String demoOwner = createPerson(createOrganization("Beatbook demo"), "ADMIN");
-        asOwner().sql("insert into platform_owner (phone, added) values (?, 'DEMO')").param(demoOwner).update();
+        String admin = tokenFor(createOrganization("Nashik Traders"), "ADMIN");
 
-        for (String token : List.of(tokenOf(demoOwner), tokenFor(createOrganization("Nashik Traders"), "ADMIN"))) {
-            assertThat(get("/platform/requests", token)).hasStatus(HttpStatus.FORBIDDEN);
-            assertThat(decide(token, "approve", request)).hasStatus(HttpStatus.FORBIDDEN);
-            assertThat(decide(token, "decline", request)).hasStatus(HttpStatus.FORBIDDEN);
-            assertThat(get("/me", token)).bodyJson().extractingPath("$.approver").isEqualTo(false);
-        }
+        assertThat(get("/platform/requests", admin)).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(decide(admin, "approve", request)).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(decide(admin, "decline", request)).hasStatus(HttpStatus.FORBIDDEN);
         assertThat(get("/platform/requests", null)).hasStatus(HttpStatus.UNAUTHORIZED);
-        assertThat(get("/me", owner)).bodyJson().extractingPath("$.approver").isEqualTo(true);
     }
 
     /** Somebody everybody can sign in as may not decide, whatever their number is. */
@@ -113,6 +108,7 @@ class RegisterTest extends SocialTest {
                 .param(read(get("/me", owner), "$.id")).update();
 
         assertThat(get("/platform/requests", owner)).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(get("/platform/report", owner)).hasStatus(HttpStatus.FORBIDDEN);
     }
 
     @Test
@@ -142,7 +138,7 @@ class RegisterTest extends SocialTest {
         MvcTestResult registered = register("Beatbook HQ", phone, connect);
 
         String token = read(registered, "$.session.accessToken");
-        assertThat(get("/me", token)).bodyJson().extractingPath("$.approver").isEqualTo(true);
+        assertThat(get("/me", token)).bodyJson().extractingPath("$.platformOwner").isEqualTo(true);
         assertThat(get("/platform/requests", token)).hasStatusOk();
         assertThat(get("/platform/report", token)).hasStatusOk();
         assertThat(PretendMail.isQuiet()).isTrue();

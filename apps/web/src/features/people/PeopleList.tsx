@@ -9,7 +9,8 @@ import { Notice } from "@/components/Notice";
 import { PageTitle } from "@/components/PageTitle";
 import { QueryStatus } from "@/components/QueryStatus";
 import { Tag, type TagLook } from "@/components/Tag";
-import { isAdmin, roleNames, useMe, type Role } from "@/features/session/session";
+import { isAdmin, roleNames, useMe, type Role, type User } from "@/features/session/session";
+import { RenameCompany } from "@/features/workspaces/RenameCompany";
 import { phoneNumber } from "@/lib/format";
 import { PersonForm } from "./PersonForm";
 import { usePeople, useSetActive, type Person } from "./people";
@@ -18,13 +19,14 @@ const roleLooks: Record<Role, TagLook> = { ADMIN: "mint", MANAGER: "violet", OFF
 
 export function PeopleList() {
   const { data: user } = useMe();
-  return user && isAdmin(user) ? <People myId={user.id} /> : <Notice>Only admins manage people.</Notice>;
+  return user && isAdmin(user) ? <People me={user} /> : <Notice>Only admins manage people.</Notice>;
 }
 
-function People({ myId }: { myId: string }) {
+function People({ me }: { me: User }) {
   const people = usePeople();
   const setActive = useSetActive();
   const [adding, setAdding] = useState(false);
+  const [renaming, setRenaming] = useState(false);
   const [leaving, setLeaving] = useState<Person>();
 
   return (
@@ -32,12 +34,21 @@ function People({ myId }: { myId: string }) {
       <PageTitle
         title={people.data ? (people.data.length === 1 ? "1 person" : `${people.data.length} people`) : "People"}
         action={
-          <Button onClick={() => setAdding(true)} className="flex items-center gap-2 pl-4">
-            <Icon name="add" /> Add person
-          </Button>
+          !me.shared && (
+            <div className="flex flex-wrap gap-3">
+              <Button look="quiet" onClick={() => setRenaming(true)}>
+                Rename company
+              </Button>
+              <Button onClick={() => setAdding(true)} className="flex items-center gap-2 pl-4">
+                <Icon name="add" /> Add person
+              </Button>
+            </div>
+          )
         }
       >
-        Everyone signs in with a mobile number and a PIN.
+        {me.shared
+          ? "Everybody shares this demo, so its people stay as they are."
+          : `Everyone at ${me.company} signs in with a mobile number and a PIN.`}
       </PageTitle>
       {setActive.error && (
         <Notice action={{ label: "Dismiss", onClick: setActive.reset }}>{setActive.error.message}</Notice>
@@ -55,7 +66,7 @@ function People({ myId }: { myId: string }) {
               <Tag look={roleLooks[person.role]}>{roleNames[person.role]}</Tag>
               <span className="col-start-2 truncate text-muted md:col-start-auto">{person.area ?? "All areas"}</span>
               <span className="hidden text-muted md:block">{phoneNumber(person.phone)}</span>
-              {person.id !== myId && (
+              {person.id !== me.id && !me.shared && (
                 <button
                   type="button"
                   className="min-h-11 text-right font-semibold text-primary"
@@ -72,6 +83,11 @@ function People({ myId }: { myId: string }) {
       {adding && (
         <Dialog title="Add a person" onClose={() => setAdding(false)}>
           <PersonForm onSaved={() => setAdding(false)} />
+        </Dialog>
+      )}
+      {renaming && (
+        <Dialog title="Rename your company" onClose={() => setRenaming(false)}>
+          <RenameCompany name={me.company} onSaved={() => setRenaming(false)} />
         </Dialog>
       )}
       {leaving && (

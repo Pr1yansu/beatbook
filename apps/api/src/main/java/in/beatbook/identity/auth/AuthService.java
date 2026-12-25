@@ -5,10 +5,13 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
+import in.beatbook.identity.Role;
 import in.beatbook.identity.people.Person;
 import in.beatbook.identity.people.PersonRepository;
 import in.beatbook.identity.people.PersonView;
 import in.beatbook.shared.IndianMobile;
+import in.beatbook.shared.NotFoundException;
+import in.beatbook.shared.RefusedException;
 import in.beatbook.tenancy.TenantContext;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -69,12 +72,22 @@ class AuthService {
         }
     }
 
+    /** Lets a visitor look around as somebody of the public demo. Nobody has to know a PIN for that. */
+    Session demo(Role role) {
+        LoginMatch match = jdbc.sql("select user_id, org_id from find_demo_login(:role)")
+                .param("role", role.name())
+                .query(LoginMatch.class)
+                .optional()
+                .orElseThrow(() -> new NotFoundException("There is no demo here"));
+        return loginAs(match.userId(), match.orgId());
+    }
+
     /** Somebody who has proved who they are in another way. */
     Session loginAs(UUID userId, UUID orgId) {
         try (var ignored = TenantContext.enter(orgId)) {
             return transaction.execute(status -> people.findById(userId)
                             .filter(Person::isActive)
-                            .map(person -> session(person, refreshTokens.startFamily(person))))
+                            .map(this::start))
                     .orElseThrow(LoginFailedException::new);
         }
     }
@@ -109,14 +122,33 @@ class AuthService {
             tickets.use(SocialTickets.Kind.CONNECT, connect)
                     .ifPresent(ticket -> accounts.connect(person.getId(), ticket.identity()));
         }
-        return Optional.of(session(person, refreshTokens.startFamily(person)));
+        return Optional.of(start(person));
+    }
+
+    private Session start(Person person) {
+        checkIsOpen(person);
+        if (person.isShared()) {
+            jdbc.sql("select refresh_demo()").query((row, i) -> i).list();
+        }
+        return session(person, refreshTokens.startFamily(person));
     }
 
     private Optional<Session> exchange(String rawToken) {
         return refreshTokens.redeem(rawToken)
                 .flatMap(token -> people.findById(token.getUserId())
                         .filter(Person::isActive)
-                        .map(person -> session(person, refreshTokens.continueFamily(person, token.getFamilyId()))));
+                        .map(person -> {
+                            checkIsOpen(person);
+                            return session(person, refreshTokens.continueFamily(person, token.getFamilyId()));
+                        }));
+    }
+
+    /** Throwing takes back that a refresh token was used. So a phone carries on by itself once the company is open again. */
+    private static void checkIsOpen(Person person) {
+        if (person.isCompanyPaused()) {
+            throw new RefusedException(
+                    person.getCompany() + " is paused, so nobody can sign in. Nothing is lost. Ask whoever runs Beatbook.");
+        }
     }
 
     private Session session(Person person, String refreshToken) {

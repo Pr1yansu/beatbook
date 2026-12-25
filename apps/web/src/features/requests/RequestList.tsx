@@ -14,7 +14,7 @@ import { type Request, useDecide, useRequests, whatsAppLink } from "./requests";
 
 export function RequestList() {
   const { data: user } = useMe();
-  return user?.approver ? <Decisions /> : <Notice>Only whoever runs Beatbook sees this page.</Notice>;
+  return user?.platformOwner ? <Decisions /> : <Notice>Only whoever runs Beatbook sees this page.</Notice>;
 }
 
 function Decisions() {

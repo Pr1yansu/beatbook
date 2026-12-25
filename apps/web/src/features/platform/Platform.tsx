@@ -26,10 +26,10 @@ function Report() {
   return (
     <div className="grid gap-4">
       <PageTitle
-        title={total ? `${wholeRupees(total.salesPaise)} in ${days} days` : "Platform"}
+        title={total ? `${wholeRupees(total.salesPaise)} in ${days} days` : "All companies"}
         action={<Periods days={days} onChange={setDays} />}
       >
-        {report.data && total && `All companies together. ${change(total.salesPaise, report.data.previous.salesPaise, days)}`}
+        {report.data && total && `All companies together, without the demo. ${change(total.salesPaise, report.data.previous.salesPaise, days)}`}
       </PageTitle>
       <QueryStatus query={report} />
       {report.data && total && (

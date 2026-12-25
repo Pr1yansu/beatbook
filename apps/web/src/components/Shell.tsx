@@ -5,7 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useConflicts } from "@/features/conflicts/conflicts";
 import { NotificationBell } from "@/features/notifications/NotificationBell";
-import { useRequests } from "@/features/requests/requests";
+import { DemoBar } from "@/features/demo/DemoBar";
+import { useWaiting } from "@/features/requests/requests";
+import { goTo } from "@/lib/goTo";
 import {
   canSeePipeline,
   isAdmin,
@@ -41,14 +43,17 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[268px_minmax(0,1fr)]">
       <header className="flex flex-wrap items-center justify-between gap-3 p-4 lg:sticky lg:top-0 lg:h-dvh lg:flex-col lg:flex-nowrap lg:items-stretch lg:justify-start lg:p-3 lg:pt-6">
-        <div className="flex flex-1 items-center justify-between lg:mb-7 lg:flex-none lg:pl-3">
-          <Logo />
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-2 lg:mb-7 lg:flex-none lg:pl-3">
+          <Logo company={me.data.company} />
           <NotificationBell />
         </div>
         <Navigation user={me.data} />
         <Profile user={me.data} />
       </header>
-      <main className="min-w-0 p-4 pt-0 lg:p-5 lg:pt-8 lg:pl-2">{children}</main>
+      <main className="min-w-0 p-4 pt-0 lg:p-5 lg:pt-8 lg:pl-2">
+        {me.data.shared && <DemoBar user={me.data} />}
+        {children}
+      </main>
     </div>
   );
 }
@@ -59,8 +64,15 @@ function Navigation({ user }: { user: User }) {
       aria-label="Main"
       className="order-last -mx-4 flex w-screen gap-1.5 overflow-x-auto px-4 lg:order-none lg:mx-0 lg:w-full lg:flex-col lg:overflow-visible lg:px-0"
     >
-      {user.platformOwner && <NavLink href="/platform" icon="companies" label="Platform" />}
-      {user.approver && <RequestsLink />}
+      {user.platformOwner && (
+        <>
+          <NavTitle>All companies</NavTitle>
+          <NavLink href="/platform" icon="sales" label="Overview" />
+          <NavLink href="/companies" icon="companies" label="Companies" />
+          <RequestsLink />
+          <NavTitle>Your company</NavTitle>
+        </>
+      )}
       {seesReports(user) && <NavLink href="/today" icon="home" label="Today" />}
       {seesReports(user) && <NavLink href="/sales" icon="sales" label="Sales" />}
       {seesOrders(user) && <NavLink href="/orders" icon="orders" label="Orders" />}
@@ -81,8 +93,12 @@ function ConflictsLink() {
 }
 
 function RequestsLink() {
-  const waiting = useRequests().data?.filter((request) => request.status === "WAITING");
-  return <NavLink href="/requests" icon="check" label="Requests" badge={waiting?.length} />;
+  return <NavLink href="/requests" icon="check" label="Requests" badge={useWaiting()} />;
+}
+
+/** Whoever runs Beatbook also works in a company, so their menu has two parts. On a phone it is one row without titles. */
+function NavTitle({ children }: { children: React.ReactNode }) {
+  return <p className="hidden px-5 pt-4 pb-1 text-sm font-semibold text-muted first:pt-0 lg:block">{children}</p>;
 }
 
 type NavLinkProps = { href: string; icon: IconName; label: string; badge?: number };
@@ -120,9 +136,7 @@ function NavLink({ href, icon, label, badge = 0 }: NavLinkProps) {
 function Profile({ user }: { user: User }) {
   async function leave() {
     await signOut().catch(() => {});
-    // A full page load drops everything this person had on screen or in memory.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign("/login");
+    goTo("/login");
   }
 
   return (

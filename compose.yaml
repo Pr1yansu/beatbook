@@ -28,7 +28,7 @@ services:
       WEB_PUBLIC_URL: http://localhost:${WEB_PORT:-3000}
       # From .env, and optional: who sees the totals of all companies.
       PLATFORM_OWNER_PHONE: ${PLATFORM_OWNER_PHONE:-}
-      # Also optional: who approves new companies, and the key for the mails about them. See docs/new-companies.md.
+      # Also optional: who approves new companies, and the key for the mails about them. See docs/companies.md.
       PLATFORM_OWNER_EMAIL: ${PLATFORM_OWNER_EMAIL:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       MAIL_FROM: ${MAIL_FROM:-Beatbook <onboarding@resend.dev>}

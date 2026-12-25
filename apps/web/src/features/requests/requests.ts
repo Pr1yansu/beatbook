@@ -22,12 +22,16 @@ export function useRequests() {
   return useQuery({ queryKey, queryFn: () => api<Request[]>("/platform/requests"), refetchInterval: 30_000 });
 }
 
+/** How many companies hope for an answer. */
+export const useWaiting = () => useRequests().data?.filter((request) => request.status === "WAITING").length ?? 0;
+
 export function useDecide() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ request, decision }: { request: Request; decision: "approve" | "decline" }) =>
       api<void>(`/platform/requests/${request.id}/${decision}`, "POST"),
-    onSettled: () => queryClient.invalidateQueries({ queryKey }),
+    onSettled: () =>
+      Promise.all([queryClient.invalidateQueries({ queryKey }), queryClient.invalidateQueries({ queryKey: ["workspaces"] })]),
   });
 }
 

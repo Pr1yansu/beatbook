@@ -113,7 +113,7 @@ public class CompanyRequests {
     /** The ones that wait, longest first, and below them what was decided. */
     @Transactional(readOnly = true)
     List<Request> all(UUID asking) {
-        if (!jdbc.sql("select approves_companies(:asking)").param("asking", asking).query(Boolean.class).single()) {
+        if (!jdbc.sql("select is_platform_owner(:asking)").param("asking", asking).query(Boolean.class).single()) {
             throw notAllowed();
         }
         return jdbc.sql("""
@@ -173,7 +173,7 @@ public class CompanyRequests {
 
     /** The database only says that nothing happened. This finds out why. */
     private RuntimeException decided(UUID asking) {
-        boolean may = jdbc.sql("select approves_companies(:asking)").param("asking", asking).query(Boolean.class).single();
+        boolean may = jdbc.sql("select is_platform_owner(:asking)").param("asking", asking).query(Boolean.class).single();
         return may ? new ConflictException("That request was already decided") : notAllowed();
     }
 

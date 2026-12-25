@@ -20,9 +20,7 @@ On Render, choose New, Blueprint and this repository. [render.yaml](../render.ya
 - `DATABASE_HOST`: the host name from Neon
 - `DATABASE_OWNER_PASSWORD`: the password from Neon
 
-To see the totals of all companies yourself, add `PLATFORM_OWNER_PHONE` with a phone number that can sign in. Without it only the demo person Nisha sees them.
-
-To let companies register, add `PLATFORM_OWNER_EMAIL` and `RESEND_API_KEY` too. [New companies](new-companies.md) explains both.
+To see the totals of all companies yourself, approve new ones and pause them, add `PLATFORM_OWNER_EMAIL` and `RESEND_API_KEY`. [Companies](companies.md) explains both.
 
 Render makes the other secrets itself. It deploys again after every push to `main` that passes GitHub Actions.
 

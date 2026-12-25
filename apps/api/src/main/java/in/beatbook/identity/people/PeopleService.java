@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 import in.beatbook.identity.CurrentUser;
 import in.beatbook.identity.PeopleDirectory;
 import in.beatbook.identity.Role;
+import in.beatbook.identity.companies.OwnCompany;
 import in.beatbook.shared.ConflictException;
 import in.beatbook.shared.IndianMobile;
 import in.beatbook.shared.NotFoundException;
@@ -24,11 +25,13 @@ class PeopleService implements PeopleDirectory {
 
     private final PersonRepository people;
     private final PasswordEncoder pins;
+    private final OwnCompany company;
     private final Clock clock;
 
-    PeopleService(PersonRepository people, PasswordEncoder pins, Clock clock) {
+    PeopleService(PersonRepository people, PasswordEncoder pins, OwnCompany company, Clock clock) {
         this.people = people;
         this.pins = pins;
+        this.company = company;
         this.clock = clock;
     }
 
@@ -71,6 +74,7 @@ class PeopleService implements PeopleDirectory {
 
     @Transactional
     PersonView add(NewPerson request) {
+        company.checkIsNoDemo();
         var person = new Person(request.name().strip(), IndianMobile.normalize(request.phone()), request.role(),
                 request.area(), pins.encode(request.pin()), clock.instant());
         try {
@@ -82,6 +86,7 @@ class PeopleService implements PeopleDirectory {
 
     @Transactional
     PersonView setActive(UUID id, boolean active, CurrentUser admin) {
+        company.checkIsNoDemo();
         if (id.equals(admin.id())) {
             throw new ConflictException("You cannot switch off your own account");
         }

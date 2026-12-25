@@ -40,6 +40,9 @@ export async function readSession() {
   return { accessToken: store.get(ACCESS)?.value, refreshToken: store.get(REFRESH)?.value };
 }
 
+/** The company is paused. The API's message says so. */
+export class PausedError extends Error {}
+
 /**
  * Swaps the refresh token for a new pair and returns the new access token.
  * Requests made at the same moment may all do this: the API accepts repeats for 30 seconds.
@@ -53,6 +56,10 @@ export async function renewSession(refreshToken: string): Promise<string | null>
   if (response.status === 401) {
     await clearSession();
     return null;
+  }
+  if (response.status === 403) {
+    await clearSession();
+    throw new PausedError((await response.json()).detail);
   }
   if (!response.ok) {
     throw new Error(`Refresh failed with ${response.status}`);

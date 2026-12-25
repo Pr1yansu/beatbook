@@ -155,7 +155,7 @@ test("an admin adds a product, then its price and stock change", async ({ page }
 });
 
 test("someone who left can no longer sign in", async ({ page }) => {
-  await signInAs(page, "admin");
+  await signInAs(page, "trader");
   await page.goto("/people");
   const phone = `97${String(Date.now()).slice(-8)}`;
   await page.getByRole("button", { name: "Add person" }).click();
