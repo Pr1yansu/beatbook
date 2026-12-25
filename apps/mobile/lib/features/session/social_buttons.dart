@@ -42,7 +42,11 @@ class SocialButtons extends ConsumerWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Image.asset('assets/signs/${provider.name}.png', width: narrow ? 16 : 18, excludeFromSemantics: true),
+                        Image.asset(
+                          'assets/signs/${provider.name}.png',
+                          width: narrow ? 16 : 18,
+                          excludeFromSemantics: true,
+                        ),
                         SizedBox(width: narrow ? 5 : 7),
                         Flexible(
                           child: FittedBox(fit: BoxFit.scaleDown, child: Text(provider.label)),

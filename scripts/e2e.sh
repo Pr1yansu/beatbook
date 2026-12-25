@@ -10,5 +10,5 @@ stack="docker compose -p beatbook-e2e -f compose.yaml -f apps/web/e2e/compose.ya
 trap '$stack down -v --remove-orphans' EXIT
 $stack up -d --build --wait || { $stack logs api web; exit 1; }
 
-cd apps/web
-BASE_URL="http://localhost:$WEB_PORT" API_URL="http://localhost:$API_PORT" npx playwright test "$@"
+# In brackets, because the clean-up needs this folder again.
+(cd apps/web && BASE_URL="http://localhost:$WEB_PORT" API_URL="http://localhost:$API_PORT" npx playwright test "$@")
