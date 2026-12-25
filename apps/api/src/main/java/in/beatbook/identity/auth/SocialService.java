@@ -8,7 +8,9 @@ import java.util.stream.Stream;
 
 import in.beatbook.identity.auth.SocialTickets.Kind;
 import in.beatbook.identity.auth.SocialTickets.Ticket;
+import in.beatbook.identity.companies.CompanyRequests;
 import in.beatbook.shared.NotFoundException;
+import in.beatbook.shared.Secrets;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,14 +34,16 @@ class SocialService {
     private final SocialTickets tickets;
     private final SocialAccounts accounts;
     private final AuthService auth;
+    private final CompanyRequests requests;
 
     SocialService(SocialProperties settings, SocialClient client, SocialTickets tickets, SocialAccounts accounts,
-            AuthService auth) {
+            AuthService auth, CompanyRequests requests) {
         this.settings = settings;
         this.client = client;
         this.tickets = tickets;
         this.accounts = accounts;
         this.auth = auth;
+        this.requests = requests;
     }
 
     /** Only the ones that have been set up. */
@@ -79,18 +83,21 @@ class SocialService {
     Outcome redeem(String result, String verifier) {
         SocialIdentity who = identityOf(result, verifier);
         return accounts.findLogin(who)
-                .map(match -> new Outcome(auth.loginAs(match.userId(), match.orgId()), null))
+                .map(match -> new Outcome(auth.loginAs(match.userId(), match.orgId()), null, null))
                 .orElseGet(() -> new Outcome(null,
-                        new Unknown(tickets.connect(who), who.provider().key(), who.label())));
+                        new Unknown(tickets.connect(who), who.provider().key(), who.label()),
+                        requests.newReceipt(who.account()).orElse(null)));
     }
 
     List<SocialAccounts.Connected> connect(UUID personId, String result, String verifier) {
+        accounts.checkIsPrivate();
         accounts.connect(personId, identityOf(result, verifier));
         return accounts.of(personId);
     }
 
     /** For somebody who was signed in already when their account turned out to be new. */
     List<SocialAccounts.Connected> connectUnknown(UUID personId, String connect) {
+        accounts.checkIsPrivate();
         SocialIdentity who = tickets.use(Kind.CONNECT, connect)
                 .map(Ticket::identity)
                 .orElseThrow(SocialExpiredException::new);
@@ -112,8 +119,12 @@ class SocialService {
 
     enum ClientApp { WEB, APP }
 
-    /** Either somebody is signed in, or the account is new here and has to be connected first. */
-    record Outcome(AuthService.Session session, Unknown unknown) {
+    /**
+     * Either somebody is signed in, or the account is new here and has to be connected first.
+     *
+     * @param receipt when a company that was registered with this account still waits for its approval
+     */
+    record Outcome(AuthService.Session session, Unknown unknown, String receipt) {
     }
 
     record Unknown(String connect, String provider, String label) {

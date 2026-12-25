@@ -28,6 +28,10 @@ services:
       WEB_PUBLIC_URL: http://localhost:${WEB_PORT:-3000}
       # From .env, and optional: who sees the totals of all companies.
       PLATFORM_OWNER_PHONE: ${PLATFORM_OWNER_PHONE:-}
+      # Also optional: who approves new companies, and the key for the mails about them. See docs/new-companies.md.
+      PLATFORM_OWNER_EMAIL: ${PLATFORM_OWNER_EMAIL:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-Beatbook <onboarding@resend.dev>}
       # Also from .env and optional. See docs/social-sign-in.md.
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}

@@ -6,8 +6,9 @@ import { Notice } from "@/components/Notice";
 import { QueryStatus } from "@/components/QueryStatus";
 import { fieldName, useConflicts } from "@/features/conflicts/conflicts";
 import { statuses, useLatestOrders } from "@/features/orders/orders";
-import { seesReports, settlesConflicts, useMe } from "@/features/session/session";
+import { isAdmin, seesReports, settlesConflicts, useMe } from "@/features/session/session";
 import { paise, time } from "@/lib/format";
+import { FirstSteps } from "./FirstSteps";
 import { RepTable } from "./RepTable";
 import { useToday } from "./reports";
 import { VisitMap } from "./VisitMap";
@@ -20,6 +21,8 @@ export function TodayOverview() {
   if (!today.data) return <QueryStatus query={today} />;
 
   const { reps, visits } = today.data;
+  if (reps.length === 0 && isAdmin(user)) return <FirstSteps />;
+
   const sum = (pick: (rep: (typeof reps)[number]) => number) => reps.reduce((total, rep) => total + pick(rep), 0);
 
   return (

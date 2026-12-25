@@ -85,6 +85,22 @@ class PlatformTest extends ApiTest {
         }
     }
 
+    /** The PIN of the demo's owner is public. */
+    @Test
+    void theDemosOwnerSeesNothingOfARealCompany() {
+        order(pune, 14_200, 1);
+        order(nashik, 21_000, 1);
+        asOwner().sql("update platform_owner set added = 'DEMO'").update();
+        asOwner().sql("update organization set shared = true where name like 'Beatbook %' or id = ?").param(pune).update();
+
+        MvcTestResult report = get("/platform/report?days=7", owner);
+
+        assertThat(company(report, pune)).containsEntry("orders", 1);
+        assertThat(body(report)).doesNotContain("Nashik");
+        assertThat((int) JsonPath.read(body(report), "$.days[6].salesPaise")).isEqualTo(14_200);
+        assertThat((int) JsonPath.read(body(report), "$.days[6].visits")).isEqualTo(1);
+    }
+
     @Test
     void ownerWhoWasSwitchedOffIsRefused() {
         asOwner().sql("update app_user set active = false where phone = ?").param(ownerPhone).update();

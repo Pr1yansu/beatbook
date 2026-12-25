@@ -104,7 +104,7 @@ class AuthService {
             return Optional.empty();
         }
         person.loggedIn();
-        if (connect != null) {
+        if (connect != null && !accounts.isShared()) {
             // When it has expired they are signed in all the same, and can connect it later.
             tickets.use(SocialTickets.Kind.CONNECT, connect)
                     .ifPresent(ticket -> accounts.connect(person.getId(), ticket.identity()));

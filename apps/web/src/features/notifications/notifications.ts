@@ -10,7 +10,8 @@ export type Kind =
   | "LEAD_GIVEN"
   | "LEAD_WON"
   | "CONFLICT_RAISED"
-  | "CONFLICT_SETTLED";
+  | "CONFLICT_SETTLED"
+  | "COMPANY_ASKED";
 
 export type Notification = {
   id: string;
@@ -33,6 +34,7 @@ const looks: Record<Kind, { icon: IconName; colour: string }> = {
   LEAD_WON: { icon: "pipeline", colour: "bg-violet text-on-violet" },
   CONFLICT_RAISED: { icon: "conflict", colour: "bg-butter text-on-butter" },
   CONFLICT_SETTLED: { icon: "conflict", colour: "bg-butter text-on-butter" },
+  COMPANY_ASKED: { icon: "companies", colour: "bg-sky text-on-sky" },
 };
 
 export const lookOf = (notification: Notification) => looks[notification.kind];
@@ -52,6 +54,8 @@ export function linkOf({ kind, recordId }: Notification) {
     case "LEAD_GIVEN":
     case "LEAD_WON":
       return "/pipeline";
+    case "COMPANY_ASKED":
+      return "/requests";
   }
 }
 

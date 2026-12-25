@@ -11,4 +11,5 @@ trap '$stack down -v --remove-orphans' EXIT
 $stack up -d --build --wait || { $stack logs api web; exit 1; }
 
 # In brackets, because the clean-up needs this folder again.
-(cd apps/web && BASE_URL="http://localhost:$WEB_PORT" API_URL="http://localhost:$API_PORT" npx playwright test "$@")
+(cd apps/web && BASE_URL="http://localhost:$WEB_PORT" API_URL="http://localhost:$API_PORT" \
+  PRETEND_URL="http://localhost:$PRETEND_PORT" npx playwright test "$@")

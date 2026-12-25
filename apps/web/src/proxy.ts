@@ -6,12 +6,12 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 export function proxy(request: NextRequest) {
   const signedIn = request.cookies.has("beatbook_refresh");
-  const onLogin = request.nextUrl.pathname === "/login";
+  const outside = ["/login", "/register", "/register/waiting"].includes(request.nextUrl.pathname);
 
-  if (!signedIn && !onLogin) {
+  if (!signedIn && !outside) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
-  if (signedIn && onLogin) {
+  if (signedIn && outside) {
     return NextResponse.redirect(new URL("/", request.url));
   }
   return NextResponse.next();

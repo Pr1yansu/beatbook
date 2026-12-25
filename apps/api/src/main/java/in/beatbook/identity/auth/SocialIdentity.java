@@ -1,5 +1,7 @@
 package in.beatbook.identity.auth;
 
+import in.beatbook.identity.companies.CompanyRequests.Account;
+
 /**
  * An account at a provider.
  *
@@ -7,4 +9,8 @@ package in.beatbook.identity.auth;
  * @param label what its owner knows it by. Only for showing.
  */
 record SocialIdentity(SocialProvider provider, String subject, String label) {
+
+    Account account() {
+        return new Account(provider.name(), subject, label);
+    }
 }

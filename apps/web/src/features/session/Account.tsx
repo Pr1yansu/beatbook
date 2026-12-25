@@ -30,6 +30,14 @@ export function Account({ problem, added }: { problem?: string; added?: string }
   const isNew = connected.data?.findLast((one) => one.provider === added);
   const message = disconnect.error?.message ?? socialProblem(problem);
 
+  if (me.data?.shared) {
+    return (
+      <div className="grid max-w-3xl grid-cols-1 gap-5">
+        <PageTitle title="How you sign in">This is a demo, and its PINs are public.</PageTitle>
+        <Notice look="info">{socialProblem("shared")} To use your own, sign out and register your company.</Notice>
+      </div>
+    );
+  }
   return (
     <div className="grid max-w-3xl grid-cols-1 gap-5">
       <PageTitle title="How you sign in">Your mobile number and PIN always work. You can add these to them.</PageTitle>

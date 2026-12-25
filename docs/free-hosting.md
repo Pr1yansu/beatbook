@@ -22,6 +22,8 @@ On Render, choose New, Blueprint and this repository. [render.yaml](../render.ya
 
 To see the totals of all companies yourself, add `PLATFORM_OWNER_PHONE` with a phone number that can sign in. Without it only the demo person Nisha sees them.
 
+To let companies register, add `PLATFORM_OWNER_EMAIL` and `RESEND_API_KEY` too. [New companies](new-companies.md) explains both.
+
 Render makes the other secrets itself. It deploys again after every push to `main` that passes GitHub Actions.
 
 The `demo` profile loads the demo data and leaves the database alone while nobody uses the app, so Neon can sleep.

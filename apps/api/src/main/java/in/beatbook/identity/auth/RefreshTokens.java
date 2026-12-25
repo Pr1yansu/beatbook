@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import in.beatbook.identity.people.Person;
+import in.beatbook.shared.Secrets;
 
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;

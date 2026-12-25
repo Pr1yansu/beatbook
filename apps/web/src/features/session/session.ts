@@ -3,7 +3,18 @@ import { api } from "@/lib/api";
 
 export type Role = "ADMIN" | "MANAGER" | "OFFICE" | "REP";
 
-export type User = { id: string; name: string; phone: string; role: Role; area: string | null; platformOwner: boolean };
+export type User = {
+  id: string;
+  name: string;
+  phone: string;
+  role: Role;
+  area: string | null;
+  platformOwner: boolean;
+  /** Decides which companies may join. */
+  approver: boolean;
+  /** Everybody knows this person's PIN, as in the public demo. */
+  shared: boolean;
+};
 
 export const roleNames: Record<Role, string> = {
   ADMIN: "Admin",

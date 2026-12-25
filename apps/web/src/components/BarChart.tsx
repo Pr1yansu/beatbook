@@ -13,12 +13,13 @@ type Props = {
 export function BarChart({ summary, bars, format, labels = 6 }: Props) {
   const top = niceCeiling(Math.max(...bars.map((bar) => bar.value), 1));
   const every = Math.ceil(bars.length / labels);
+  const isEmpty = bars.every((bar) => bar.value === 0);
 
   return (
     <figure aria-label={summary} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 text-sm text-muted">
       <div aria-hidden className="flex h-56 flex-col justify-between text-right">
-        <span className="-translate-y-1/2">{format(top)}</span>
-        <span>{format(top / 2)}</span>
+        <span className="-translate-y-1/2">{!isEmpty && format(top)}</span>
+        <span>{!isEmpty && format(top / 2)}</span>
         <span className="translate-y-1/2">0</span>
       </div>
       <div className="relative h-56">

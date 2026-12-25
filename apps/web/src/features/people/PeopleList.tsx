@@ -30,7 +30,7 @@ function People({ myId }: { myId: string }) {
   return (
     <div className="grid gap-5">
       <PageTitle
-        title={people.data ? `${people.data.length} people` : "People"}
+        title={people.data ? (people.data.length === 1 ? "1 person" : `${people.data.length} people`) : "People"}
         action={
           <Button onClick={() => setAdding(true)} className="flex items-center gap-2 pl-4">
             <Icon name="add" /> Add person

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useConflicts } from "@/features/conflicts/conflicts";
 import { NotificationBell } from "@/features/notifications/NotificationBell";
+import { useRequests } from "@/features/requests/requests";
 import {
   canSeePipeline,
   isAdmin,
@@ -59,6 +60,7 @@ function Navigation({ user }: { user: User }) {
       className="order-last -mx-4 flex w-screen gap-1.5 overflow-x-auto px-4 lg:order-none lg:mx-0 lg:w-full lg:flex-col lg:overflow-visible lg:px-0"
     >
       {user.platformOwner && <NavLink href="/platform" icon="companies" label="Platform" />}
+      {user.approver && <RequestsLink />}
       {seesReports(user) && <NavLink href="/today" icon="home" label="Today" />}
       {seesReports(user) && <NavLink href="/sales" icon="sales" label="Sales" />}
       {seesOrders(user) && <NavLink href="/orders" icon="orders" label="Orders" />}
@@ -76,6 +78,11 @@ function Navigation({ user }: { user: User }) {
 function ConflictsLink() {
   const conflicts = useConflicts();
   return <NavLink href="/conflicts" icon="conflict" label="Conflicts" badge={conflicts.data?.length} />;
+}
+
+function RequestsLink() {
+  const waiting = useRequests().data?.filter((request) => request.status === "WAITING");
+  return <NavLink href="/requests" icon="check" label="Requests" badge={waiting?.length} />;
 }
 
 type NavLinkProps = { href: string; icon: IconName; label: string; badge?: number };

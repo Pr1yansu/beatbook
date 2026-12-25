@@ -35,6 +35,11 @@ enum SocialProvider {
         if (subject.isBlank()) {
             throw new IllegalStateException(this + " did not say who signed in");
         }
-        return new SocialIdentity(this, subject, person.path(labelField).asString(name()));
+        return new SocialIdentity(this, subject, isSure(person) ? person.path(labelField).asString(name()) : name());
+    }
+
+    /** Google also passes on addresses it has not checked. Those could be anybody's, even the owner's. */
+    private boolean isSure(JsonNode person) {
+        return this != GOOGLE || person.path("email_verified").asBoolean(false);
     }
 }

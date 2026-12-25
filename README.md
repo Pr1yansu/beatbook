@@ -75,6 +75,8 @@ Open http://localhost:3000 and sign in as anyone below.
 
 Nisha gets one page more than an admin: Platform, with the totals of all companies. To give yourself that page in your own copy, put `PLATFORM_OWNER_PHONE=` and a phone number that can sign in into `.env`, and start the API again.
 
+A company can also register itself at http://localhost:3000/register. It can sign in once whoever runs Beatbook approves it. [New companies](docs/new-companies.md) explains how to become that person and get a mail for each request.
+
 To see an alert, keep Vikram's page open and place an order as Ravi in the phone app.
 
 Every demo PIN is 1234. Demo data loads only with the `local` and `demo` profiles.
