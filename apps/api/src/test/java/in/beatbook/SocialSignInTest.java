@@ -11,11 +11,8 @@ import org.junit.jupiter.api.Test;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
-import org.springframework.web.util.UriComponentsBuilder;
 
-class SocialSignInTest extends ApiTest {
-
-    private static final String VERIFIER = "a-secret-that-only-this-browser-knows";
+class SocialSignInTest extends SocialTest {
 
     private String phone;
     private String subject;
@@ -137,34 +134,8 @@ class SocialSignInTest extends ApiTest {
         assertThat(redeem(comeBackFrom("google", "web"), VERIFIER)).bodyJson().extractingPath("$.session").isNull();
     }
 
-    private String tokenOf(String phone) {
-        return read(login(phone, PIN), "$.accessToken");
-    }
-
-    private MvcTestResult start(String provider, String client) {
-        return api.get().uri("/auth/social/{provider}/start?client={client}&challenge={challenge}",
-                provider, client, PretendProvider.sha256(VERIFIER)).exchange();
-    }
-
-    private MvcTestResult done(String provider, String state, String code) {
-        var call = api.get().uri("/auth/social/{provider}/done", provider).param("state", state);
-        return (code == null ? call.param("error", "access_denied") : call.param("code", code)).exchange();
-    }
-
-    /** The whole way to the provider and back. Returns the result the web app receives. */
     private String comeBackFrom(String provider, String client) {
-        URI page = location(start(provider, client));
-        String code = PretendProvider.agree(page,
-                "{\"sub\": \"%s\", \"email\": \"meera@example.com\"}".formatted(subject));
-        return param(location(done(provider, param(page, "state"), code)), "result");
-    }
-
-    private MvcTestResult redeem(String result, String verifier) {
-        return post("/auth/social/session", null, body(result, verifier));
-    }
-
-    private MvcTestResult connect(String token, String result) {
-        return post("/me/accounts", token, body(result, VERIFIER));
+        return comeBackFrom(provider, client, subject, "meera@example.com");
     }
 
     private MvcTestResult connectUnknown(String token, String connect) {
@@ -175,19 +146,5 @@ class SocialSignInTest extends ApiTest {
     private MvcTestResult loginAndConnect(String pin, String connect) {
         return post("/auth/login", null, """
                 {"phone": "%s", "pin": "%s", "connect": "%s"}""".formatted(phone, pin, connect));
-    }
-
-    private static String body(String result, String verifier) {
-        return """
-                {"result": "%s", "verifier": "%s"}""".formatted(result, verifier);
-    }
-
-    private static URI location(MvcTestResult result) {
-        assertThat(result).hasStatus(HttpStatus.FOUND);
-        return URI.create(result.getResponse().getHeader("Location"));
-    }
-
-    private static String param(URI address, String name) {
-        return UriComponentsBuilder.fromUri(address).build(true).getQueryParams().getFirst(name);
     }
 }

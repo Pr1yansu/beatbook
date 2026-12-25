@@ -29,7 +29,7 @@ export function ProductGrid() {
   return (
     <div className="grid gap-5">
       <PageTitle
-        title={products.data ? `${products.data.length} products` : "Products"}
+        title={products.data ? (products.data.length === 1 ? "1 product" : `${products.data.length} products`) : "Products"}
         action={
           isAdmin(user) && (
             <Button onClick={() => setTask({ type: "add" })} className="flex items-center gap-2 pl-4">
@@ -41,6 +41,9 @@ export function ProductGrid() {
         {isAdmin(user) ? "Prices reach every phone on its next sync." : "Stock is live. Only an admin can change prices."}
       </PageTitle>
       <QueryStatus query={products} />
+      {products.data?.length === 0 && (
+        <p className="rounded-[36px] bg-white p-7 text-muted">No products yet. Reps can only order what is on this list.</p>
+      )}
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {products.data?.map((product) => (
           <ProductCard key={product.id} product={product}>

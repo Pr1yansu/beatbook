@@ -1,4 +1,5 @@
 import { backendUnreachable, callBackend, isFromAnotherSite, problem } from "@/server/backend";
+import { dropReceipt } from "@/server/register";
 import { clearSession, readSession, rememberNumber, saveSession } from "@/server/session";
 import { readWaiting, stopWaiting } from "@/server/social";
 
@@ -22,6 +23,7 @@ export async function POST(request: Request) {
     await saveSession(tokens);
     await rememberNumber(user.phone);
     await stopWaiting();
+    await dropReceipt();
     return Response.json(user);
   } catch {
     return backendUnreachable();

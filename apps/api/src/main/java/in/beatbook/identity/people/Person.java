@@ -46,6 +46,14 @@ public class Person implements Persistable<UUID> {
     @Formula("is_platform_owner(id)")
     private boolean platformOwner;
 
+    /** Decides which companies may join. */
+    @Formula("approves_companies(id)")
+    private boolean approver;
+
+    /** Everybody knows this person's PIN, as in the public demo. */
+    @Formula("(select o.shared from organization o where o.id = org_id)")
+    private boolean shared;
+
     protected Person() {
     }
 
@@ -121,5 +129,13 @@ public class Person implements Persistable<UUID> {
 
     public boolean isPlatformOwner() {
         return platformOwner;
+    }
+
+    public boolean isApprover() {
+        return approver;
+    }
+
+    public boolean isShared() {
+        return shared;
     }
 }

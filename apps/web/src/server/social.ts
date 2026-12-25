@@ -11,7 +11,7 @@ const WAITING = "beatbook_waiting";
 const TEN_MINUTES = 10 * 60;
 
 export type Waiting = { connect: string; provider: string; label: string };
-type Attempt = { verifier: string; from: "login" | "account" };
+type Attempt = { verifier: string; from: "login" | "register" | "account" };
 
 /** Browsers open this address themselves, so it can differ from the one this server uses. */
 const publicApi = () => process.env.API_PUBLIC_URL ?? process.env.API_URL ?? "http://localhost:8080";

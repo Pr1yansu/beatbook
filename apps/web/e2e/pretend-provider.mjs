@@ -1,5 +1,5 @@
 /**
- * Plays Google, GitHub and Facebook for the browser tests, so they need no keys and no network.
+ * Plays Google, GitHub, Facebook and Resend for the browser tests, so they need no keys and no network.
  * It checks what the real ones check. Everything it has to remember is inside the code it hands out.
  */
 import { createHash } from "node:crypto";
@@ -42,8 +42,11 @@ function token(form) {
 /** The three give different fields. Having all of them at once does no harm. */
 function person(authorization) {
   const { account } = unpack(authorization.replace("Bearer ", ""));
-  return { sub: account, id: account, email: account, login: account, name: account };
+  return { sub: account, id: account, email: account, email_verified: true, login: account, name: account };
 }
+
+/** Every mail that was sent, for the tests to read. */
+const mails = [];
 
 createServer(async (request, response) => {
   const url = new URL(request.url, "http://localhost");
@@ -58,6 +61,9 @@ createServer(async (request, response) => {
     response.setHeader("Content-Type", "application/json").end(JSON.stringify(token(new URLSearchParams(body))));
   } else if (url.pathname === "/person") {
     response.setHeader("Content-Type", "application/json").end(JSON.stringify(person(request.headers.authorization)));
+  } else if (url.pathname === "/emails") {
+    if (request.method === "POST") mails.push(JSON.parse(body));
+    response.setHeader("Content-Type", "application/json").end(JSON.stringify(mails));
   } else {
     // Browsers ask for an icon as well.
     response.writeHead(404).end();

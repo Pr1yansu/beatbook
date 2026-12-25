@@ -8,8 +8,11 @@ import { Notice } from "@/components/Notice";
 import { fieldErrors } from "@/lib/api";
 import { signIn } from "./session";
 
-/** @param number whose PIN is probably next, when that is known */
-export function LoginForm({ number }: { number?: string }) {
+/**
+ * @param number whose PIN is probably next, when that is known
+ * @param connecting whether an account from somewhere else should belong to this person afterwards
+ */
+export function LoginForm({ number, connecting = false }: { number?: string; connecting?: boolean }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const login = useMutation({
@@ -18,7 +21,7 @@ export function LoginForm({ number }: { number?: string }) {
       // Someone else may have used this browser before.
       queryClient.clear();
       queryClient.setQueryData(["me"], user);
-      router.replace("/");
+      router.replace(connecting && user.shared ? "/account?problem=shared" : "/");
     },
   });
   const errors = fieldErrors(login.error);

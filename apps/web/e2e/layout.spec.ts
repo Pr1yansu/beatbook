@@ -18,7 +18,7 @@ const pages = {
   nisha: ["/platform"],
 };
 const visits = [
-  { path: "/login", person: undefined },
+  ...["/login", "/register", "/register/waiting"].map((path) => ({ path, person: undefined })),
   ...pages.manager.map((path) => ({ path, person: "manager" as const })),
   ...pages.admin.map((path) => ({ path, person: "admin" as const })),
   ...pages.nisha.map((path) => ({ path, person: "nisha" as const })),

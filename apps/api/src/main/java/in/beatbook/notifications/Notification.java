@@ -86,6 +86,7 @@ class Notification {
         LEAD_GIVEN,
         LEAD_WON,
         CONFLICT_RAISED,
-        CONFLICT_SETTLED
+        CONFLICT_SETTLED,
+        COMPANY_ASKED
     }
 }

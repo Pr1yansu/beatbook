@@ -30,8 +30,24 @@ class SocialAccounts {
                 .optional();
     }
 
+    /** Whether everybody knows the PINs of this person's company, as in the public demo. */
+    boolean isShared() {
+        return jdbc.sql("select shared from organization").query(Boolean.class).single();
+    }
+
+    /** Whoever signs in as the same person next would see the account, and could use it. */
+    void checkIsPrivate() {
+        if (isShared()) {
+            throw new SharedPersonException();
+        }
+    }
+
     List<Connected> of(UUID personId) {
-        return jdbc.sql("select provider, label from social_account where user_id = :person order by created_at")
+        // What was connected to somebody everybody can be stays hidden, because the label is an email address.
+        return jdbc.sql("""
+                        select a.provider, a.label from social_account a join organization o on o.id = a.org_id
+                        where a.user_id = :person and not o.shared
+                        order by a.created_at""")
                 .param("person", personId)
                 .query((row, i) -> new Connected(SocialProvider.valueOf(row.getString("provider")).key(),
                         row.getString("label")))

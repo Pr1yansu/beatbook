@@ -2,7 +2,7 @@
 
 The mobile number and PIN always work. Each of the three appears on the sign-in page as soon as its two values are set. Without them nothing changes.
 
-An account from somewhere else never makes a new person here. The first time, somebody signs in with their PIN once and that connects it. Their number is filled in already when they used it on this computer or phone before. Somebody who is still signed in with their PIN is not asked for it again. On the web they can also connect and disconnect accounts by clicking their own name.
+An account from somewhere else never makes a new person here, unless [their company registers](new-companies.md) with it. The first time, somebody signs in with their PIN once and that connects it. Their number is filled in already when they used it on this computer or phone before. Somebody who is still signed in with their PIN is not asked for it again. On the web they can also connect and disconnect accounts by clicking their own name.
 
 ## Get the values
 
