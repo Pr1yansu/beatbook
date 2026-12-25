@@ -33,6 +33,13 @@ flowchart LR
 | Office | Confirms orders and keeps shops and stock up to date |
 | Admin | All reports, people, products and the recorded chaos runs |
 
+## Try it online
+
+- **Web:** https://beatbook-crm.vercel.app. Sign in as Vikram, phone `98220 55520`, PIN `1234`, to see the office's side.
+- **Android:** get `beatbook.apk` from the [latest release](https://github.com/Pr1yansu/beatbook/releases/latest) and sign in as Ravi, phone `98220 55540`, PIN `1234`.
+
+It runs on a free server that goes to sleep. The first sign-in after a quiet while can take a minute. Everybody shares the same demo data.
+
 ## Who gets told what
 
 | When | Who hears about it |
