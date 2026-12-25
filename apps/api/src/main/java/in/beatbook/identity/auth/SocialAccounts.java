@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import in.beatbook.shared.ConflictException;
+import in.beatbook.shared.RefusedException;
 import in.beatbook.tenancy.TenantContext;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -38,7 +39,8 @@ class SocialAccounts {
     /** Whoever signs in as the same person next would see the account, and could use it. */
     void checkIsPrivate() {
         if (isShared()) {
-            throw new SharedPersonException();
+            throw new RefusedException(
+                    "Everybody who tries Beatbook signs in as this person, so no account can be connected here.");
         }
     }
 

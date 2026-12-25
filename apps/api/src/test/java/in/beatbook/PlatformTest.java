@@ -32,7 +32,7 @@ class PlatformTest extends ApiTest {
         nashik = createOrganization("Nashik " + UUID.randomUUID());
         UUID beatbook = createOrganization("Beatbook " + UUID.randomUUID());
         ownerPhone = createPerson(beatbook, "ADMIN");
-        asOwner().sql("insert into platform_owner (phone, added) values (?, 'SETTING')").param(ownerPhone).update();
+        asOwner().sql("insert into platform_owner (phone) values (?)").param(ownerPhone).update();
         owner = read(login(ownerPhone, PIN), "$.accessToken");
     }
 
@@ -85,20 +85,18 @@ class PlatformTest extends ApiTest {
         }
     }
 
-    /** The PIN of the demo's owner is public. */
+    /** Its sales are made up. */
     @Test
-    void theDemosOwnerSeesNothingOfARealCompany() {
+    void theDemoDoesNotCount() {
+        int before = JsonPath.read(body(get("/platform/report?days=7", owner)), "$.days[6].salesPaise");
         order(pune, 14_200, 1);
         order(nashik, 21_000, 1);
-        asOwner().sql("update platform_owner set added = 'DEMO'").update();
-        asOwner().sql("update organization set shared = true where name like 'Beatbook %' or id = ?").param(pune).update();
+        asOwner().sql("update organization set shared = true where id = ?").param(pune).update();
 
         MvcTestResult report = get("/platform/report?days=7", owner);
 
-        assertThat(company(report, pune)).containsEntry("orders", 1);
-        assertThat(body(report)).doesNotContain("Nashik");
-        assertThat((int) JsonPath.read(body(report), "$.days[6].salesPaise")).isEqualTo(14_200);
-        assertThat((int) JsonPath.read(body(report), "$.days[6].visits")).isEqualTo(1);
+        assertThat(body(report)).contains(nameOf(nashik)).doesNotContain(nameOf(pune));
+        assertThat((int) JsonPath.read(body(report), "$.days[6].salesPaise")).isEqualTo(before + 21_000);
     }
 
     @Test
@@ -126,7 +124,7 @@ class PlatformTest extends ApiTest {
                     .param(admin).query(Long.class).single()).as(question).isZero();
         }
         try (var ignored = TenantContext.enter(pune)) {
-            assertThatThrownBy(() -> asApp().sql("insert into platform_owner values ('9800000001', 'SETTING')").update())
+            assertThatThrownBy(() -> asApp().sql("insert into platform_owner values ('9800000001')").update())
                     .hasMessageContaining("permission denied");
             assertThatThrownBy(() -> asApp().sql("select count(*) from platform_owner").query(Long.class).single())
                     .hasMessageContaining("permission denied");
@@ -155,9 +153,12 @@ class PlatformTest extends ApiTest {
     }
 
     private Map<String, Object> company(MvcTestResult report, UUID id) {
-        String name = asOwner().sql("select name from organization where id = ?").param(id).query(String.class).single();
         List<Map<String, Object>> found =
-                JsonPath.read(body(report), "$.companies[?(@.name == '" + name + "')]");
+                JsonPath.read(body(report), "$.companies[?(@.name == '" + nameOf(id) + "')]");
         return found.getFirst();
+    }
+
+    private String nameOf(UUID company) {
+        return asOwner().sql("select name from organization where id = ?").param(company).query(String.class).single();
     }
 }

@@ -15,13 +15,13 @@ const pages = {
     "/account",
   ],
   admin: ["/products", "/people", "/chaos"],
-  nisha: ["/platform"],
+  owner: ["/platform", "/companies", "/requests"],
 };
 const visits = [
-  ...["/login", "/register", "/register/waiting"].map((path) => ({ path, person: undefined })),
+  ...["/", "/login", "/register", "/register/waiting"].map((path) => ({ path, person: undefined })),
   ...pages.manager.map((path) => ({ path, person: "manager" as const })),
   ...pages.admin.map((path) => ({ path, person: "admin" as const })),
-  ...pages.nisha.map((path) => ({ path, person: "nisha" as const })),
+  ...pages.owner.map((path) => ({ path, person: "owner" as const })),
 ];
 
 for (const { path, person } of visits) {

@@ -95,11 +95,6 @@ class SocialController {
         return ProblemDetail.forStatusAndDetail(HttpStatus.GONE, e.getMessage());
     }
 
-    @ExceptionHandler
-    ProblemDetail shared(SharedPersonException e) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
-    }
-
     private static SocialProvider known(String provider) {
         return SocialProvider.of(provider).orElseThrow(() -> new NotFoundException("No such way to sign in"));
     }

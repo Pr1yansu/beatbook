@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import in.beatbook.identity.Role;
 import in.beatbook.shared.IndianMobile;
 
 import org.springframework.http.HttpStatus;
@@ -32,6 +33,11 @@ class AuthController {
         return auth.login(request.phone(), request.pin(), request.connect());
     }
 
+    @PostMapping("/demo")
+    AuthService.Session demo(@Valid @RequestBody DemoRequest request) {
+        return auth.demo(request.role());
+    }
+
     @PostMapping("/refresh")
     AuthService.Session refresh(@Valid @RequestBody RefreshRequest request) {
         return auth.refresh(request.refreshToken());
@@ -52,6 +58,9 @@ class AuthController {
             @NotNull @Pattern(regexp = IndianMobile.PATTERN, message = "Enter a 10-digit mobile number") String phone,
             @NotNull @Pattern(regexp = "\\d{4,6}", message = "Use 4 to 6 digits") String pin,
             @Size(max = 100) String connect) {
+    }
+
+    record DemoRequest(@NotNull Role role) {
     }
 
     record RefreshRequest(@NotBlank String refreshToken) {

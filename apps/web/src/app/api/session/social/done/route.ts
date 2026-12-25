@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
 
     const answer = await callBackend("/auth/social/session", init);
     if (!answer.ok) {
-      return goTo(`${page}?problem=failed`);
+      return goTo(`${page}?problem=${answer.status === 403 ? "paused" : "failed"}`);
     }
     const { session, unknown, receipt } = await answer.json();
     if (session) {

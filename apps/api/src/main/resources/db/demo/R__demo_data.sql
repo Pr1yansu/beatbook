@@ -1,11 +1,14 @@
--- Two distributors, so you can see that neither one sees the other.
--- Every PIN is 1234. Loaded only with the "local" profile.
+-- One distributor for everybody who wants to try Beatbook. Every PIN is 1234.
+-- Loaded only with the profiles "local" and "demo".
 create extension if not exists pgcrypto;
 
 insert into organization (id, name) values
-    ('a0000000-0000-0000-0000-000000000001', 'Pune West Distributors'),
-    ('b0000000-0000-0000-0000-000000000001', 'Nashik Traders')
+    ('a0000000-0000-0000-0000-000000000001', 'Pune West Distributors')
 on conflict do nothing;
+
+-- The PINs are public, so everybody can be these people. "shared" keeps private things away from them.
+update organization set shared = true, created_at = least(created_at, now() - interval '402 days')
+where id = 'a0000000-0000-0000-0000-000000000001';
 
 insert into app_user (id, org_id, name, phone, role, area, pin_hash)
 select gen_random_uuid(), org_id::uuid, name, phone, role, area, crypt('1234', gen_salt('bf', 10))
@@ -13,16 +16,14 @@ from (values
     ('a0000000-0000-0000-0000-000000000001', 'Arjun Mehta', '9822055500', 'ADMIN',   null),
     ('a0000000-0000-0000-0000-000000000001', 'Meera Joshi', '9822055510', 'MANAGER', 'Pune West'),
     ('a0000000-0000-0000-0000-000000000001', 'Vikram Rao',  '9822055520', 'OFFICE',  null),
-    ('a0000000-0000-0000-0000-000000000001', 'Ravi Patil',  '9822055540', 'REP',     'Kothrud'),
-    ('b0000000-0000-0000-0000-000000000001', 'Farah Khan',  '9822066600', 'ADMIN',   null)
+    ('a0000000-0000-0000-0000-000000000001', 'Ravi Patil',  '9822055540', 'REP',     'Kothrud')
 ) as people (org_id, name, phone, role, area)
 on conflict do nothing;
 
 insert into customer (id, org_id, name, owner_name, phone, address, area) values
     ('c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001', 'Sharma Kirana Store', 'Anil Sharma', '9822055501', 'Karve Road', 'Kothrud'),
     ('c0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001', 'Laxmi Super Shoppe', null, null, 'Paud Road', 'Kothrud'),
-    ('c0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000001', 'Om Sai Traders', null, null, 'Mayur Colony', 'Kothrud'),
-    ('c0000000-0000-0000-0000-000000000004', 'b0000000-0000-0000-0000-000000000001', 'Godavari Stores', null, null, 'College Road', 'Nashik')
+    ('c0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000001', 'Om Sai Traders', null, null, 'Mayur Colony', 'Kothrud')
 on conflict do nothing;
 
 insert into app_user (id, org_id, name, phone, role, area, pin_hash)
@@ -69,8 +70,7 @@ insert into product (id, org_id, name, pack, category, price_paise) values
     ('e0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000001', 'Toor dal', '1 kg', 'PULSES', 16800),
     ('e0000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000001', 'Toor dal', '500 g', 'PULSES', 8800),
     ('e0000000-0000-0000-0000-000000000005', 'a0000000-0000-0000-0000-000000000001', 'Detergent bar', '250 g', 'SOAP', 2200),
-    ('e0000000-0000-0000-0000-000000000006', 'a0000000-0000-0000-0000-000000000001', 'Bath soap', '100 g, pack of 4', 'SOAP', 9600),
-    ('e0000000-0000-0000-0000-000000000007', 'b0000000-0000-0000-0000-000000000001', 'Groundnut oil', '1 L', 'OIL', 21000)
+    ('e0000000-0000-0000-0000-000000000006', 'a0000000-0000-0000-0000-000000000001', 'Bath soap', '100 g, pack of 4', 'SOAP', 9600)
 on conflict do nothing;
 
 -- Ravi has the same six shops every day, so the demo works whenever it is opened.

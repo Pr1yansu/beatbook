@@ -34,6 +34,15 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       {waiting && <WaitingAccount provider={waiting.provider} label={waiting.label} />}
       <LoginForm number={waiting ? number : undefined} connecting={waiting !== null} />
       {!waiting && <SocialSignIn />}
+      {!waiting && (
+        <Link
+          href="/demo"
+          prefetch={false}
+          className="mt-3 grid min-h-14 place-items-center rounded-full bg-mint px-6 text-lg font-semibold text-on-mint transition hover:brightness-95"
+        >
+          Try the demo
+        </Link>
+      )}
       <p className="mt-8 text-center text-muted">
         {asked ? "Your company is registered. " : "Is your company new here? "}
         <Link

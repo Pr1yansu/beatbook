@@ -9,9 +9,9 @@ export type User = {
   phone: string;
   role: Role;
   area: string | null;
+  company: string;
+  /** Runs Beatbook itself, and looks after all companies. */
   platformOwner: boolean;
-  /** Decides which companies may join. */
-  approver: boolean;
   /** Everybody knows this person's PIN, as in the public demo. */
   shared: boolean;
 };

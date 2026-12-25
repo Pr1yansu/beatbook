@@ -4,6 +4,8 @@
 
 A CRM for distributors whose sales reps lose signal in the field. Reps take orders offline on an Android app. The office sees them once the phone reconnects, each exactly once.
 
+**[Try the demo](https://beatbook-crm.vercel.app/demo)**: it signs you in by itself. Or [register a company](https://beatbook-crm.vercel.app/register) and get a workspace of your own.
+
 <p>
   <img src="docs/images/web-today.png" alt="The manager's Today page, with visits on a map" width="68%">
   <img src="docs/images/phone-today.png" alt="The rep's day on the phone" width="19%">
@@ -32,13 +34,14 @@ flowchart LR
 | Manager | Today's visits on a map, sales, routes, leads, and choosing between clashing edits |
 | Office | Confirms orders and keeps shops and stock up to date |
 | Admin | All reports, people, products and the recorded chaos runs |
+| Whoever runs Beatbook | Approves new companies, pauses them, and sees the totals of all |
 
 ## Try it online
 
-- **Web:** https://beatbook-crm.vercel.app. Sign in as Vikram, phone `98220 55520`, PIN `1234`, to see the office's side.
+- **Web:** open https://beatbook-crm.vercel.app/demo. You start as the admin and can switch to the manager and the office. To sign in by hand, use phone `98220 55500` and PIN `1234`.
 - **Android:** get `beatbook.apk` from the [latest release](https://github.com/Pr1yansu/beatbook/releases/latest) and sign in as Ravi, phone `98220 55540`, PIN `1234`.
 
-It runs on a free server that goes to sleep. The first sign-in after a quiet while can take a minute. Everybody shares the same demo data.
+It runs on a free server that goes to sleep, so the first visit after a quiet while can take a minute. Everybody shares the demo company, Pune West Distributors. Its sales go on every day by themselves.
 
 ## Who gets told what
 
@@ -64,18 +67,14 @@ docker compose --profile app up -d --build --wait
 
 Open http://localhost:3000 and sign in as anyone below.
 
-| Demo person | Phone | Role | Company |
-|---|---|---|---|
-| Arjun | 98220 55500 | Admin | Pune West Distributors |
-| Meera | 98220 55510 | Manager | Pune West Distributors |
-| Vikram | 98220 55520 | Office | Pune West Distributors |
-| Ravi | 98220 55540 | Rep | Pune West Distributors |
-| Farah | 98220 66600 | Admin | Nashik Traders |
-| Nisha | 98220 77700 | Runs Beatbook itself | Beatbook |
+| Demo person | Phone | Role |
+|---|---|---|
+| Arjun | 98220 55500 | Admin |
+| Meera | 98220 55510 | Manager |
+| Vikram | 98220 55520 | Office |
+| Ravi | 98220 55540 | Rep |
 
-Nisha gets one page more than an admin: Platform, with the totals of all companies. To give yourself that page in your own copy, put `PLATFORM_OWNER_PHONE=` and a phone number that can sign in into `.env`, and start the API again.
-
-A company can also register itself at http://localhost:3000/register. It can sign in once whoever runs Beatbook approves it. [New companies](docs/new-companies.md) explains how to become that person and get a mail for each request.
+They all work at Pune West Distributors. Every other company registers itself at http://localhost:3000/register and can sign in once whoever runs Beatbook approves it. [Companies](docs/companies.md) explains how to become that person, get a mail for each request and pause a company.
 
 To see an alert, keep Vikram's page open and place an order as Ravi in the phone app.
 
@@ -138,7 +137,7 @@ One application, split into modules. `ModuleStructureTest` fails the build if a 
 
 | Module | What it does |
 |---|---|
-| `identity` | Login, tokens, people and roles |
+| `identity` | Login, tokens, people, roles and new companies |
 | `leads` | The pipeline, its rules and its history |
 | `customers` | Shops |
 | `products` | What reps can sell, with today's prices |
@@ -148,7 +147,7 @@ One application, split into modules. `ModuleStructureTest` fails the build if a 
 | `messages` | WhatsApp, or a stand-in for it |
 | `notifications` | Listens to the others and decides who is told |
 | `reports` | Today and sales |
-| `platform` | How all companies together are doing, for whoever runs Beatbook |
+| `platform` | All companies and how they are doing, for whoever runs Beatbook |
 | `chaos` | The recorded chaos runs |
 | `tenancy` | Keeps companies apart |
 | `shared` | Errors, phone numbers, the business day and saving things once |
@@ -174,6 +173,8 @@ One application, split into modules. `ModuleStructureTest` fails the build if a 
 ## Decisions worth knowing
 
 **Companies are kept apart twice.** Hibernate adds the company to its queries, and Postgres row-level security checks every row. The API connects as a user that owns no tables, because Postgres skips those checks for the owner. `TenantIsolationTest` tests each layer.
+
+**Whoever runs Beatbook sees totals, not rows.** Their pages ask a few database functions, which answer nobody else and never return a shop or an order.
 
 **The company comes from the signed token**, never from the URL or request body.
 
@@ -212,6 +213,5 @@ To host a demo for free, follow [docs/free-hosting.md](docs/free-hosting.md).
 - Trying the app on a physical phone. So far it has only run on an emulator.
 - Photos at check-in.
 - Changing an order after it is placed.
-- Creating a company through the API. The demo ones come from SQL.
 - Rate limits per IP address.
-- An access token keeps working for up to 15 minutes after someone is deactivated.
+- An access token keeps working for up to 15 minutes after someone is deactivated or their company is paused.

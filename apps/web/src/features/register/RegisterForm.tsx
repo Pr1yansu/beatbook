@@ -5,6 +5,7 @@ import { Button } from "@/components/Button";
 import { Field } from "@/components/Field";
 import { Notice } from "@/components/Notice";
 import { fieldErrors } from "@/lib/api";
+import { goTo } from "@/lib/goTo";
 import { useRegister } from "./register";
 
 export function RegisterForm() {
@@ -24,7 +25,7 @@ export function RegisterForm() {
         pin: String(form.get("pin")),
       },
       {
-        onSuccess: ({ open }) => router.replace(open ? "/" : "/register/waiting"),
+        onSuccess: ({ open }) => goTo(open ? "/" : "/register/waiting"),
         // The account from Google may have waited too long. What they typed stays.
         onError: () => router.refresh(),
       },
@@ -51,7 +52,7 @@ export function RegisterForm() {
         />
       </div>
       <Button type="submit" disabled={register.isPending || register.isSuccess} className="min-h-14 text-lg">
-        {register.isPending ? "Registering…" : "Register"}
+        {register.isPending || register.isSuccess ? "Registering…" : "Register"}
       </Button>
     </form>
   );

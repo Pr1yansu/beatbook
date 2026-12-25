@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+/** The installed one, so there is no browser to download. */
+const chrome = { ...devices["Desktop Chrome"], channel: "chrome", viewport: { width: 1440, height: 900 } };
+
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
@@ -10,8 +13,8 @@ export default defineConfig({
     baseURL: process.env.BASE_URL ?? "http://localhost:3000",
     trace: "retain-on-failure",
   },
-  // The installed Chrome, so there is no browser to download.
   projects: [
-    { name: "chrome", use: { ...devices["Desktop Chrome"], channel: "chrome", viewport: { width: 1440, height: 900 } } },
+    { name: "setup", testMatch: /\.setup\.ts$/, use: chrome },
+    { name: "chrome", dependencies: ["setup"], use: chrome },
   ],
 });

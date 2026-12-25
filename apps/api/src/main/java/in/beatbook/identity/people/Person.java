@@ -42,13 +42,16 @@ public class Person implements Persistable<UUID> {
     private Instant lockedUntil;
     private Instant createdAt;
 
-    /** Runs Beatbook itself, and may see how all companies are doing. Nobody can be made one from inside the app. */
+    /** Runs Beatbook itself, and looks after all companies. Nobody can be made one from inside the app. */
     @Formula("is_platform_owner(id)")
     private boolean platformOwner;
 
-    /** Decides which companies may join. */
-    @Formula("approves_companies(id)")
-    private boolean approver;
+    @Formula("(select o.name from organization o where o.id = org_id)")
+    private String company;
+
+    /** Whoever runs Beatbook has closed the company for now. */
+    @Formula("(select o.paused_at is not null from organization o where o.id = org_id)")
+    private boolean companyPaused;
 
     /** Everybody knows this person's PIN, as in the public demo. */
     @Formula("(select o.shared from organization o where o.id = org_id)")
@@ -131,8 +134,12 @@ public class Person implements Persistable<UUID> {
         return platformOwner;
     }
 
-    public boolean isApprover() {
-        return approver;
+    public String getCompany() {
+        return company;
+    }
+
+    public boolean isCompanyPaused() {
+        return companyPaused;
     }
 
     public boolean isShared() {

@@ -23,7 +23,7 @@ spring:
 
 beatbook:
   owner-email: ${PLATFORM_OWNER_EMAIL:}
-  # Without a key no mail is sent. See docs/new-companies.md.
+  # Without a key no mail is sent. See docs/companies.md.
   mail:
     key: ${RESEND_API_KEY:}
     from: ${MAIL_FROM:Beatbook <onboarding@resend.dev>}

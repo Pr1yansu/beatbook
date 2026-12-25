@@ -1,11 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/Button";
 import { Field } from "@/components/Field";
 import { Notice } from "@/components/Notice";
 import { fieldErrors } from "@/lib/api";
+import { goTo } from "@/lib/goTo";
 import { signIn } from "./session";
 
 /**
@@ -13,16 +13,9 @@ import { signIn } from "./session";
  * @param connecting whether an account from somewhere else should belong to this person afterwards
  */
 export function LoginForm({ number, connecting = false }: { number?: string; connecting?: boolean }) {
-  const router = useRouter();
-  const queryClient = useQueryClient();
   const login = useMutation({
     mutationFn: signIn,
-    onSuccess: (user) => {
-      // Someone else may have used this browser before.
-      queryClient.clear();
-      queryClient.setQueryData(["me"], user);
-      router.replace(connecting && user.shared ? "/account?problem=shared" : "/");
-    },
+    onSuccess: (user) => goTo(connecting && user.shared ? "/account?problem=shared" : "/"),
   });
   const errors = fieldErrors(login.error);
   const hasFieldErrors = Object.keys(errors).length > 0;
@@ -57,7 +50,7 @@ export function LoginForm({ number, connecting = false }: { number?: string; con
         error={errors.pin}
       />
       <Button type="submit" disabled={login.isPending || login.isSuccess} className="min-h-14 text-lg">
-        {login.isPending ? "Signing in…" : "Sign in"}
+        {login.isPending || login.isSuccess ? "Signing in…" : "Sign in"}
       </Button>
     </form>
   );

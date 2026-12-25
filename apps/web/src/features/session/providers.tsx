@@ -12,6 +12,7 @@ const problems: Record<string, string> = {
   cancelled: "You did not finish signing in there. Try again, or use your number and PIN.",
   taken: "That account is already connected to somebody else.",
   shared: "Everybody who tries Beatbook signs in as this person, so your own account can't be connected here.",
+  paused: "Your company is paused, so nobody can sign in. Nothing is lost. Ask whoever runs Beatbook.",
   failed: "That did not work. Try again, or use your number and PIN.",
 };
 

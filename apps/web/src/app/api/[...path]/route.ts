@@ -1,10 +1,12 @@
 import type { NextRequest } from "next/server";
 import { backendUnreachable, isFromAnotherSite, problem } from "@/server/backend";
 import { callAsPerson } from "@/server/person";
+import { PausedError } from "@/server/session";
 
 /** The only parts of the API a browser may reach. Login goes through /api/session instead. */
 const ALLOWED = new Set([
   "me",
+  "company",
   "reps",
   "people",
   "leads",
@@ -45,8 +47,9 @@ async function forward(request: NextRequest, { params }: RouteContext<"/api/[...
         "Cache-Control": "no-store",
       },
     });
-  } catch {
-    return backendUnreachable();
+  } catch (error) {
+    // Their next page is the one to sign in on, where the PIN gets the same answer.
+    return error instanceof PausedError ? problem(401, error.message) : backendUnreachable();
   }
 }
 
