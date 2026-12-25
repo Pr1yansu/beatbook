@@ -2,12 +2,18 @@ const rupeeFormat = new Intl.NumberFormat("en-IN", { style: "currency", currency
 const exactFormat = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
 const clockFormat = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" });
 const dayFormat = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" });
+const monthFormat = new Intl.DateTimeFormat("en-IN", { month: "short", year: "numeric" });
 const timeFormat = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 export const rupees = (value: number) => rupeeFormat.format(value);
 
+/** For totals, where a fraction only distracts. */
+export const wholeRupees = (paise: number) => rupees(Math.round(paise / 100));
+
 /** Orders are kept in paise, so that totals never lose a fraction. */
 export const paise = (value: number) => (value % 100 === 0 ? rupees(value / 100) : exactFormat.format(value / 100));
+
+export const monthAndYear = (iso: string) => monthFormat.format(new Date(iso));
 
 export const shortDate = (iso: string) => dayFormat.format(new Date(iso));
 

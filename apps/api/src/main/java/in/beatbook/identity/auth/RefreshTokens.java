@@ -1,13 +1,7 @@
 package in.beatbook.identity.auth;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Instant;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -23,7 +17,6 @@ class RefreshTokens {
     private final RefreshTokenRepository tokens;
     private final TokenProperties properties;
     private final Clock clock;
-    private final SecureRandom random = new SecureRandom();
 
     RefreshTokens(RefreshTokenRepository tokens, TokenProperties properties, Clock clock) {
         this.tokens = tokens;
@@ -42,14 +35,14 @@ class RefreshTokens {
     }
 
     Optional<UUID> organizationOf(String rawToken) {
-        return tokens.findOrgIdByTokenHash(hash(rawToken));
+        return tokens.findOrgIdByTokenHash(Secrets.hash(rawToken));
     }
 
     /** Returns the token if it may be exchanged. Reusing an old one signs that phone out. */
     @Transactional
     Optional<RefreshToken> redeem(String rawToken) {
         Instant now = clock.instant();
-        Optional<RefreshToken> found = tokens.findByTokenHash(hash(rawToken));
+        Optional<RefreshToken> found = tokens.findByTokenHash(Secrets.hash(rawToken));
         if (found.isEmpty() || found.get().isDead(now)) {
             return Optional.empty();
         }
@@ -65,25 +58,14 @@ class RefreshTokens {
 
     @Transactional
     void revoke(String rawToken) {
-        tokens.findByTokenHash(hash(rawToken)).ifPresent(token -> tokens.revokeFamily(token.getFamilyId()));
+        tokens.findByTokenHash(Secrets.hash(rawToken)).ifPresent(token -> tokens.revokeFamily(token.getFamilyId()));
     }
 
     private String issue(Person person, UUID familyId) {
-        byte[] bytes = new byte[32];
-        random.nextBytes(bytes);
-        String rawToken = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        String rawToken = Secrets.create();
 
         Instant expiresAt = clock.instant().plus(properties.refreshLifetime());
-        tokens.save(new RefreshToken(familyId, person.getId(), person.getOrgId(), hash(rawToken), expiresAt));
+        tokens.save(new RefreshToken(familyId, person.getId(), person.getOrgId(), Secrets.hash(rawToken), expiresAt));
         return rawToken;
-    }
-
-    private static String hash(String rawToken) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(rawToken.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("Every Java runtime has SHA-256", e);
-        }
     }
 }

@@ -31,5 +31,6 @@ final class TestDatabase {
         settings.add("beatbook.whatsapp.send-every", () -> "1h");
         settings.add("WHATSAPP_APP_SECRET", () -> "test-app-secret");
         settings.add("WHATSAPP_VERIFY_TOKEN", () -> "test-verify-token");
+        PretendProvider.addSettings(settings);
     }
 }

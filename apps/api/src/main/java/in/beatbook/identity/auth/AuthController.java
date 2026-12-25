@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 import in.beatbook.shared.IndianMobile;
 
@@ -28,7 +29,7 @@ class AuthController {
 
     @PostMapping("/login")
     AuthService.Session login(@Valid @RequestBody LoginRequest request) {
-        return auth.login(request.phone(), request.pin());
+        return auth.login(request.phone(), request.pin(), request.connect());
     }
 
     @PostMapping("/refresh")
@@ -49,7 +50,8 @@ class AuthController {
 
     record LoginRequest(
             @NotNull @Pattern(regexp = IndianMobile.PATTERN, message = "Enter a 10-digit mobile number") String phone,
-            @NotNull @Pattern(regexp = "\\d{4,6}", message = "Use 4 to 6 digits") String pin) {
+            @NotNull @Pattern(regexp = "\\d{4,6}", message = "Use 4 to 6 digits") String pin,
+            @Size(max = 100) String connect) {
     }
 
     record RefreshRequest(@NotBlank String refreshToken) {

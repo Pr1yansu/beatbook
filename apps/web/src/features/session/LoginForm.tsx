@@ -8,7 +8,8 @@ import { Notice } from "@/components/Notice";
 import { fieldErrors } from "@/lib/api";
 import { signIn } from "./session";
 
-export function LoginForm() {
+/** @param number whose PIN is probably next, when that is known */
+export function LoginForm({ number }: { number?: string }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const login = useMutation({
@@ -32,7 +33,15 @@ export function LoginForm() {
   return (
     <form onSubmit={submit} className="grid gap-5">
       {login.error && !hasFieldErrors && <Notice>{login.error.message}</Notice>}
-      <Field label="Mobile number" name="phone" type="tel" autoComplete="username" required error={errors.phone} />
+      <Field
+        label="Mobile number"
+        name="phone"
+        type="tel"
+        autoComplete="username"
+        defaultValue={number}
+        required
+        error={errors.phone}
+      />
       <Field
         label="PIN"
         name="pin"
@@ -40,6 +49,7 @@ export function LoginForm() {
         inputMode="numeric"
         autoComplete="current-password"
         maxLength={6}
+        autoFocus={number !== undefined}
         required
         error={errors.pin}
       />

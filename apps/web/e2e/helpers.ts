@@ -6,6 +6,8 @@ export const people = {
   manager: "9822055510",
   office: "9822055520",
   ravi: "9822055540",
+  /** Runs Beatbook, and sees all companies. */
+  nisha: "9822077700",
 };
 
 export async function signInAs(page: Page, person: keyof typeof people) {

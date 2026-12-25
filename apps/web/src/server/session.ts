@@ -5,20 +5,26 @@ import { callBackend } from "./backend";
 /** Both tokens live in httpOnly cookies, so no script on the page can read them. */
 const ACCESS = "beatbook_access";
 const REFRESH = "beatbook_refresh";
+/** Who used their PIN here last. Stays after signing out, so they don't have to type their number to connect an account. */
+const NUMBER = "beatbook_number";
 
 const THIRTY_DAYS = 30 * 24 * 60 * 60;
 
 type Tokens = { accessToken: string; refreshToken: string };
 
+const options = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax",
+  path: "/",
+  maxAge: THIRTY_DAYS,
+} as const;
+
+export const rememberNumber = async (phone: string) => void (await cookies()).set(NUMBER, phone, options);
+export const readNumber = async () => (await cookies()).get(NUMBER)?.value;
+
 export async function saveSession({ accessToken, refreshToken }: Tokens) {
   const store = await cookies();
-  const options = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: THIRTY_DAYS,
-  } as const;
   store.set(ACCESS, accessToken, options);
   store.set(REFRESH, refreshToken, options);
 }

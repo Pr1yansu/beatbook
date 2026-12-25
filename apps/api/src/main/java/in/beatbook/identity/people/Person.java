@@ -11,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 import in.beatbook.identity.Role;
+import org.hibernate.annotations.Formula;
 import org.hibernate.annotations.TenantId;
 
 import org.springframework.data.domain.Persistable;
@@ -40,6 +41,10 @@ public class Person implements Persistable<UUID> {
     private int failedLogins;
     private Instant lockedUntil;
     private Instant createdAt;
+
+    /** Runs Beatbook itself, and may see how all companies are doing. Nobody can be made one from inside the app. */
+    @Formula("is_platform_owner(id)")
+    private boolean platformOwner;
 
     protected Person() {
     }
@@ -112,5 +117,9 @@ public class Person implements Persistable<UUID> {
 
     public boolean isActive() {
         return active;
+    }
+
+    public boolean isPlatformOwner() {
+        return platformOwner;
     }
 }

@@ -4,8 +4,8 @@
 set -e
 cd "$(dirname "$0")/.."
 
-export DB_PORT=5545 API_PORT=8081 WEB_PORT=3001
-stack="docker compose -p beatbook-e2e --profile app"
+export DB_PORT=5545 API_PORT=8081 WEB_PORT=3001 PRETEND_PORT=9401
+stack="docker compose -p beatbook-e2e -f compose.yaml -f apps/web/e2e/compose.yaml --profile app"
 
 trap '$stack down -v --remove-orphans' EXIT
 $stack up -d --build --wait || { $stack logs api web; exit 1; }

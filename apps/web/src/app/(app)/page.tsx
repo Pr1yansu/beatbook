@@ -18,7 +18,7 @@ export default function HomePage() {
 
   useEffect(() => {
     if (user) {
-      router.replace(startPages[user.role]);
+      router.replace(user.platformOwner ? "/platform" : startPages[user.role]);
     }
   }, [user, router]);
 

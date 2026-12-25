@@ -2,10 +2,18 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Logo } from "@/components/Logo";
 import { LoginForm } from "@/features/session/LoginForm";
+import { SocialSignIn } from "@/features/session/SocialSignIn";
+import { WaitingAccount } from "@/features/session/WaitingAccount";
+import { socialProblem } from "@/features/session/providers";
+import { Notice } from "@/components/Notice";
+import { readNumber } from "@/server/session";
+import { readWaiting } from "@/server/social";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+  const [{ problem }, waiting, number] = await Promise.all([searchParams, readWaiting(), readNumber()]);
+  const message = socialProblem(typeof problem === "string" ? problem : undefined);
   return (
     <main className="mx-auto grid min-h-dvh max-w-6xl content-center gap-4 p-4 lg:grid-cols-2">
       <section className="hidden flex-col justify-between rounded-[44px] bg-sky p-10 text-on-sky lg:flex">
@@ -16,7 +24,14 @@ export default function LoginPage() {
         <Logo />
         <h1 className="mt-12 text-3xl font-bold">Sign in</h1>
         <p className="mt-2 mb-8 text-muted">Use the mobile number and PIN your admin gave you.</p>
-        <LoginForm />
+        {message && (
+          <div className="mb-6">
+            <Notice>{message}</Notice>
+          </div>
+        )}
+        {waiting && <WaitingAccount provider={waiting.provider} label={waiting.label} />}
+        <LoginForm number={waiting ? number : undefined} />
+        {!waiting && <SocialSignIn />}
       </section>
     </main>
   );

@@ -64,10 +64,15 @@ Open http://localhost:3000 and sign in as anyone below.
 | Vikram | 98220 55520 | Office | Pune West Distributors |
 | Ravi | 98220 55540 | Rep | Pune West Distributors |
 | Farah | 98220 66600 | Admin | Nashik Traders |
+| Nisha | 98220 77700 | Runs Beatbook itself | Beatbook |
+
+Nisha gets one page more than an admin: Platform, with the totals of all companies. To give yourself that page in your own copy, put `PLATFORM_OWNER_PHONE=` and a phone number that can sign in into `.env`, and start the API again.
 
 To see an alert, keep Vikram's page open and place an order as Ravi in the phone app.
 
 Every demo PIN is 1234. Demo data loads only with the `local` and `demo` profiles.
+
+Google, GitHub and Facebook buttons appear once you add their keys. [Social sign-in](docs/social-sign-in.md) explains how.
 
 ## Put the app on a phone
 
@@ -134,6 +139,7 @@ One application, split into modules. `ModuleStructureTest` fails the build if a 
 | `messages` | WhatsApp, or a stand-in for it |
 | `notifications` | Listens to the others and decides who is told |
 | `reports` | Today and sales |
+| `platform` | How all companies together are doing, for whoever runs Beatbook |
 | `chaos` | The recorded chaos runs |
 | `tenancy` | Keeps companies apart |
 | `shared` | Errors, phone numbers, the business day and saving things once |
