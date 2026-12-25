@@ -18,6 +18,7 @@ class FakeOffice {
     'GET /sync/pull': _pull,
     'POST /sync/push': _push,
     'POST /auth/logout': (_) => ok(null),
+    'GET /auth/social': (_) => ok([]),
   });
 
   bool hasSignal = true;

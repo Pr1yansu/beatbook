@@ -58,6 +58,7 @@ function Navigation({ user }: { user: User }) {
       aria-label="Main"
       className="order-last -mx-4 flex w-screen gap-1.5 overflow-x-auto px-4 lg:order-none lg:mx-0 lg:w-full lg:flex-col lg:overflow-visible lg:px-0"
     >
+      {user.platformOwner && <NavLink href="/platform" icon="companies" label="Platform" />}
       {seesReports(user) && <NavLink href="/today" icon="home" label="Today" />}
       {seesReports(user) && <NavLink href="/sales" icon="sales" label="Sales" />}
       {seesOrders(user) && <NavLink href="/orders" icon="orders" label="Orders" />}
@@ -119,13 +120,15 @@ function Profile({ user }: { user: User }) {
 
   return (
     <div className="flex items-center gap-2 rounded-full bg-white p-1.5 lg:mt-auto lg:p-2">
-      <Avatar name={user.name} />
-      <div className="hidden min-w-0 flex-1 lg:block">
-        <p className="truncate font-semibold">{user.name}</p>
-        <p className="truncate text-[13px] text-muted">
-          {[roleNames[user.role], user.area].filter(Boolean).join(", ")}
-        </p>
-      </div>
+      <Link href="/account" title="How you sign in" className="flex min-w-0 flex-1 items-center gap-2 rounded-full">
+        <Avatar name={user.name} />
+        <span className="hidden min-w-0 lg:block">
+          <span className="block truncate font-semibold">{user.name}</span>
+          <span className="block truncate text-[13px] text-muted">
+            {[roleNames[user.role], user.area].filter(Boolean).join(", ")}
+          </span>
+        </span>
+      </Link>
       <button
         type="button"
         onClick={leave}

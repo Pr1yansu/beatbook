@@ -12,13 +12,16 @@ const pages = {
     "/customers/c0000000-0000-0000-0000-000000000001",
     "/routes",
     "/conflicts",
+    "/account",
   ],
   admin: ["/products", "/people", "/chaos"],
+  nisha: ["/platform"],
 };
 const visits = [
   { path: "/login", person: undefined },
   ...pages.manager.map((path) => ({ path, person: "manager" as const })),
   ...pages.admin.map((path) => ({ path, person: "admin" as const })),
+  ...pages.nisha.map((path) => ({ path, person: "nisha" as const })),
 ];
 
 for (const { path, person } of visits) {

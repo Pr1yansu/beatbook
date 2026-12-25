@@ -32,7 +32,8 @@ test("page scripts cannot read the login tokens", async ({ page, context }) => {
 
   expect(await page.evaluate(() => document.cookie)).not.toContain("beatbook");
   const cookies = (await context.cookies()).filter((cookie) => cookie.name.startsWith("beatbook_"));
-  expect(cookies).toHaveLength(2);
+  // The two tokens, and the number of whoever used their PIN here last.
+  expect(cookies).toHaveLength(3);
   expect(cookies.every((cookie) => cookie.httpOnly && cookie.secure && cookie.sameSite === "Lax")).toBe(true);
 });
 

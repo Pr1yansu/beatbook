@@ -25,6 +25,11 @@ class SecureTokenStore implements TokenStore {
     await _storage.write(key: 'refresh', value: tokens.refresh);
   }
 
+  /// Leaves the number behind, which the rep can need to connect an account.
   @override
-  Future<void> clear() => _storage.deleteAll();
+  Future<void> clear() async {
+    for (final key in const ['access', 'refresh', 'user']) {
+      await _storage.delete(key: key);
+    }
+  }
 }

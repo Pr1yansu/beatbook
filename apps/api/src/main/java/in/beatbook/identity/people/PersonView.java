@@ -4,10 +4,11 @@ import java.util.UUID;
 
 import in.beatbook.identity.Role;
 
-public record PersonView(UUID id, String name, String phone, Role role, String area, boolean active) {
+public record PersonView(UUID id, String name, String phone, Role role, String area, boolean active,
+        boolean platformOwner) {
 
     public static PersonView of(Person person) {
         return new PersonView(person.getId(), person.getName(), person.getPhone(),
-                person.getRole(), person.getArea(), person.isActive());
+                person.getRole(), person.getArea(), person.isActive(), person.isPlatformOwner());
     }
 }

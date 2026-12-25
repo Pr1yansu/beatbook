@@ -22,6 +22,9 @@ final apiProvider = Provider<ApiClient>(
   (ref) => ApiClient(ref.watch(httpClientProvider), ref.watch(tokenStoreProvider), Uri.parse(_apiUrl)),
 );
 
+/// An account that is connected by signing in with the PIN once.
+typedef NewAccount = ({String connect, String label});
+
 class ApiClient {
   ApiClient(this._http, this._store, this._base);
 
@@ -46,9 +49,34 @@ class ApiClient {
 
   Future<dynamic> put(String path, Object body) => _call('PUT', path, body: body);
 
-  Future<Map<String, dynamic>> signIn(String phone, String pin) async {
-    final reply = await _send('POST', '/auth/login', body: {'phone': phone, 'pin': pin}, timeout: _signInTimeout);
-    final session = _read(reply) as Map<String, dynamic>;
+  /// [connect] is an account from somewhere else that this rep wants to sign in with from now on.
+  Future<Map<String, dynamic>> signIn(String phone, String pin, {String? connect}) async {
+    final body = {'phone': phone, 'pin': pin, 'connect': ?connect};
+    final reply = await _send('POST', '/auth/login', body: body, timeout: _signInTimeout);
+    return _open(_read(reply) as Map<String, dynamic>);
+  }
+
+  /// The other ways to sign in that the server has been set up for.
+  Future<List<String>> socialProviders() async =>
+      (_read(await _send('GET', '/auth/social', timeout: _signInTimeout)) as List).cast<String>();
+
+  /// The page to open in the phone's browser.
+  Uri socialPage(String provider, String challenge) =>
+      _base.replace(path: '/auth/social/$provider/start', queryParameters: {'client': 'app', 'challenge': challenge});
+
+  /// Swaps what the browser brought back for a session. An account nobody has connected yet gives no user.
+  Future<({Map<String, dynamic>? user, NewAccount? account})> redeemSocial(String result, String verifier) async {
+    final reply = await _send('POST', '/auth/social/session', body: {'result': result, 'verifier': verifier});
+    final outcome = _read(reply) as Map<String, dynamic>;
+    final session = outcome['session'] as Map<String, dynamic>?;
+    if (session != null) {
+      return (user: await _open(session), account: null);
+    }
+    final unknown = outcome['unknown'] as Map<String, dynamic>;
+    return (user: null, account: (connect: unknown['connect'] as String, label: unknown['label'] as String));
+  }
+
+  Future<Map<String, dynamic>> _open(Map<String, dynamic> session) async {
     await _store.save(_tokensFrom(session));
     return session['user'] as Map<String, dynamic>;
   }

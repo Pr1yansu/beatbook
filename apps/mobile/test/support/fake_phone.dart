@@ -55,9 +55,13 @@ class MemoryUserStore implements UserStore {
   MemoryUserStore([this.user]);
 
   Map<String, dynamic>? user;
+  String? number;
 
   @override
   Future<Map<String, dynamic>?> read() async => user;
+
+  @override
+  Future<String?> lastNumber() async => number;
 
   @override
   Future<void> save(Map<String, dynamic> user) async => this.user = user;

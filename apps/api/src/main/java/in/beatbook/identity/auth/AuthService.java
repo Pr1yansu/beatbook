@@ -28,23 +28,29 @@ class AuthService {
     private final PasswordEncoder pins;
     private final AccessTokens accessTokens;
     private final RefreshTokens refreshTokens;
+    private final SocialTickets tickets;
+    private final SocialAccounts accounts;
     private final TransactionTemplate transaction;
     private final Clock clock;
     private final String unusedHash;
 
     AuthService(JdbcClient jdbc, PersonRepository people, PasswordEncoder pins, AccessTokens accessTokens,
-            RefreshTokens refreshTokens, TransactionTemplate transaction, Clock clock) {
+            RefreshTokens refreshTokens, SocialTickets tickets, SocialAccounts accounts,
+            TransactionTemplate transaction, Clock clock) {
         this.jdbc = jdbc;
         this.people = people;
         this.pins = pins;
         this.accessTokens = accessTokens;
         this.refreshTokens = refreshTokens;
+        this.tickets = tickets;
+        this.accounts = accounts;
         this.transaction = transaction;
         this.clock = clock;
         this.unusedHash = pins.encode("0000");
     }
 
-    Session login(String phone, String pin) {
+    /** @param connect a ticket for an account from somewhere else that this person wants to use from now on, or null */
+    Session login(String phone, String pin, String connect) {
         Optional<LoginMatch> match = jdbc.sql("select user_id, org_id from find_login(:phone)")
                 .param("phone", IndianMobile.normalize(phone))
                 .query(LoginMatch.class)
@@ -58,7 +64,17 @@ class AuthService {
 
         // The failed attempt has to be saved, so the transaction returns empty and does not throw.
         try (var ignored = TenantContext.enter(match.get().orgId())) {
-            return transaction.execute(status -> checkPin(match.get().userId(), pin))
+            return transaction.execute(status -> checkPin(match.get().userId(), pin, connect))
+                    .orElseThrow(LoginFailedException::new);
+        }
+    }
+
+    /** Somebody who has proved who they are in another way. */
+    Session loginAs(UUID userId, UUID orgId) {
+        try (var ignored = TenantContext.enter(orgId)) {
+            return transaction.execute(status -> people.findById(userId)
+                            .filter(Person::isActive)
+                            .map(person -> session(person, refreshTokens.startFamily(person))))
                     .orElseThrow(LoginFailedException::new);
         }
     }
@@ -75,7 +91,7 @@ class AuthService {
         refreshTokens.revoke(rawToken);
     }
 
-    private Optional<Session> checkPin(UUID userId, String pin) {
+    private Optional<Session> checkPin(UUID userId, String pin, String connect) {
         Instant now = clock.instant();
         Person person = people.findForLogin(userId).orElseThrow();
         boolean pinMatches = pins.matches(pin, person.getPinHash());
@@ -88,6 +104,11 @@ class AuthService {
             return Optional.empty();
         }
         person.loggedIn();
+        if (connect != null) {
+            // When it has expired they are signed in all the same, and can connect it later.
+            tickets.use(SocialTickets.Kind.CONNECT, connect)
+                    .ifPresent(ticket -> accounts.connect(person.getId(), ticket.identity()));
+        }
         return Optional.of(session(person, refreshTokens.startFamily(person)));
     }
 

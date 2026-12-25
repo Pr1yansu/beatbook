@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
 import '../../core/api_problem.dart';
+import 'social.dart';
 import 'user_store.dart';
 
 class User {
@@ -51,11 +52,27 @@ class Session extends AsyncNotifier<User?> {
     }
   }
 
-  Future<void> signIn(String phone, String pin) async {
+  Future<void> signIn(String phone, String pin, {NewAccount? connecting}) async =>
+      _enter(await ref.read(apiProvider).signIn(phone, pin, connect: connecting?.connect));
+
+  /// Returns the account when nobody has connected it yet, and null when it is done or the rep turned back.
+  Future<NewAccount?> signInWith(SocialProvider provider) async {
     final api = ref.read(apiProvider);
-    final user = await api.signIn(phone, pin);
+    final secret = SocialSecret.create();
+    final result = await ref.read(signInBrowserProvider)(api.socialPage(provider.name, secret.challenge));
+    if (result == null) {
+      return null;
+    }
+    final (:user, :account) = await api.redeemSocial(result, secret.verifier);
+    if (user != null) {
+      await _enter(user);
+    }
+    return account;
+  }
+
+  Future<void> _enter(Map<String, dynamic> user) async {
     if (user['role'] != 'REP') {
-      await api.signOut();
+      await ref.read(apiProvider).signOut();
       throw const ApiProblem('This app is for sales reps. Use Beatbook on the web instead.');
     }
     await ref.read(userStoreProvider).save(user);

@@ -20,6 +20,8 @@ On Render, choose New, Blueprint and this repository. [render.yaml](../render.ya
 - `DATABASE_HOST`: the host name from Neon
 - `DATABASE_OWNER_PASSWORD`: the password from Neon
 
+To see the totals of all companies yourself, add `PLATFORM_OWNER_PHONE` with a phone number that can sign in. Without it only the demo person Nisha sees them.
+
 Render makes the other secrets itself. It deploys again after every push to `main` that passes GitHub Actions.
 
 The `demo` profile loads the demo data and leaves the database alone while nobody uses the app, so Neon can sleep.

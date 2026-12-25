@@ -2,11 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/api_client.dart';
 import '../../core/api_problem.dart';
 import '../../core/validation.dart';
 import '../../theme.dart';
 import '../../widgets/problem_view.dart';
 import 'session.dart';
+import 'social.dart';
+import 'social_buttons.dart';
+import 'user_store.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
@@ -21,6 +25,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _pin = TextEditingController();
   bool _busy = false;
   ApiProblem? _problem;
+  NewAccount? _connecting;
 
   @override
   void dispose() {
@@ -30,15 +35,29 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   }
 
   Future<void> _signIn() async {
-    if (_busy || !_form.currentState!.validate()) {
-      return;
+    if (!_busy && _form.currentState!.validate()) {
+      await _attempt((session) => session.signIn(_phone.text, _pin.text, connecting: _connecting));
     }
+  }
+
+  Future<void> _signInWith(SocialProvider provider) => _attempt((session) async {
+    final account = await session.signInWith(provider);
+    final number = account == null ? null : await ref.read(userStoreProvider).lastNumber();
+    if (mounted) {
+      setState(() => _connecting = account);
+      if (number != null && _phone.text.isEmpty) {
+        _phone.text = number;
+      }
+    }
+  });
+
+  Future<void> _attempt(Future<void> Function(Session session) signIn) async {
     setState(() {
       _busy = true;
       _problem = null;
     });
     try {
-      await ref.read(sessionProvider.notifier).signIn(_phone.text, _pin.text);
+      await signIn(ref.read(sessionProvider.notifier));
     } on ApiProblem catch (problem) {
       if (mounted) {
         setState(() => _problem = problem);
@@ -87,6 +106,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Your route, orders and leads', style: Theme.of(context).textTheme.headlineMedium),
+          if (_connecting case final account?) ...[
+            const SizedBox(height: 16),
+            ConnectingNote(account: account, onForget: () => setState(() => _connecting = null)),
+          ],
           const SizedBox(height: 24),
           TextFormField(
             controller: _phone,
@@ -122,6 +145,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           ],
           const SizedBox(height: 24),
           FilledButton(onPressed: _busy ? null : _signIn, child: Text(_busy ? 'Signing in…' : 'Sign in')),
+          if (_connecting == null) SocialButtons(onChosen: _busy ? null : _signInWith),
         ],
       ),
     );

@@ -24,6 +24,17 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: local
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/beatbook
+      API_PUBLIC_URL: http://localhost:${API_PORT:-8080}
+      WEB_PUBLIC_URL: http://localhost:${WEB_PORT:-3000}
+      # From .env, and optional: who sees the totals of all companies.
+      PLATFORM_OWNER_PHONE: ${PLATFORM_OWNER_PHONE:-}
+      # Also from .env and optional. See docs/social-sign-in.md.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      FACEBOOK_APP_ID: ${FACEBOOK_APP_ID:-}
+      FACEBOOK_APP_SECRET: ${FACEBOOK_APP_SECRET:-}
     ports:
       - "127.0.0.1:${API_PORT:-8080}:8080"
     depends_on:
@@ -39,6 +50,7 @@ services:
     build: apps/web
     environment:
       API_URL: http://api:8080
+      API_PUBLIC_URL: http://localhost:${API_PORT:-8080}
     ports:
       - "127.0.0.1:${WEB_PORT:-3000}:3000"
     depends_on:

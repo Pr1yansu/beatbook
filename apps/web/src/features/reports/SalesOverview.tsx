@@ -4,12 +4,11 @@ import { useState } from "react";
 import { BarChart } from "@/components/BarChart";
 import { Notice } from "@/components/Notice";
 import { PageTitle } from "@/components/PageTitle";
+import { Periods } from "@/components/Periods";
 import { QueryStatus } from "@/components/QueryStatus";
 import { seesReports, useMe } from "@/features/session/session";
-import { paise, rupees, shortDate } from "@/lib/format";
+import { paise, shortDate, wholeRupees } from "@/lib/format";
 import { useSales, type Total } from "./reports";
-
-const PERIODS = [7, 30, 90];
 
 export function SalesOverview() {
   const { data: user } = useMe();
@@ -25,21 +24,7 @@ function Sales() {
     <div className="grid gap-4">
       <PageTitle
         title={sales.data ? `${wholeRupees(total)} in ${days} days` : "Sales"}
-        action={
-          <div role="group" aria-label="Period" className="flex gap-1 rounded-full bg-white p-1">
-            {PERIODS.map((period) => (
-              <button
-                key={period}
-                type="button"
-                aria-pressed={period === days}
-                onClick={() => setDays(period)}
-                className={`min-h-11 rounded-full px-4 font-semibold ${period === days ? "bg-primary text-white" : "text-muted hover:bg-surface"}`}
-              >
-                {period} days
-              </button>
-            ))}
-          </div>
-        }
+        action={<Periods days={days} onChange={setDays} />}
       >
         {sales.data && comparison(total, sales.data.previousTotalPaise, days)}
       </PageTitle>
@@ -88,8 +73,6 @@ function Totals({ title, totals }: { title: string; totals: Total[] }) {
     </section>
   );
 }
-
-const wholeRupees = (value: number) => rupees(Math.round(value / 100));
 
 function comparison(total: number, previous: number, days: number) {
   if (previous === 0) return `Nothing was ordered in the ${days} days before.`;

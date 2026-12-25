@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
-import { backendUnreachable, callBackend, isFromAnotherSite, problem } from "@/server/backend";
-import { readSession, renewSession } from "@/server/session";
+import { backendUnreachable, isFromAnotherSite, problem } from "@/server/backend";
+import { callAsPerson } from "@/server/person";
 
 /** The only parts of the API a browser may reach. Login goes through /api/session instead. */
 const ALLOWED = new Set([
@@ -16,6 +16,7 @@ const ALLOWED = new Set([
   "conflicts",
   "chaos",
   "notifications",
+  "platform",
 ]);
 
 /** Passes the browser's calls to the API, adding the access token the browser never sees. */
@@ -28,22 +29,13 @@ async function forward(request: NextRequest, { params }: RouteContext<"/api/[...
     return problem(403, "This request came from another site");
   }
 
-  const { accessToken, refreshToken } = await readSession();
-  if (!refreshToken) {
-    return problem(401, "Please sign in");
-  }
-
   const target = "/" + path.map(encodeURIComponent).join("/") + request.nextUrl.search;
   const init = { method: request.method, body: request.method === "GET" ? undefined : await request.text() };
 
   try {
-    let response = await callBackend(target, init, accessToken);
-    if (response.status === 401) {
-      const renewed = await renewSession(refreshToken);
-      if (!renewed) {
-        return problem(401, "Please sign in again");
-      }
-      response = await callBackend(target, init, renewed);
+    const response = await callAsPerson(target, init);
+    if (!response) {
+      return problem(401, "Please sign in again");
     }
 
     return new Response(response.body, {
@@ -58,4 +50,4 @@ async function forward(request: NextRequest, { params }: RouteContext<"/api/[...
   }
 }
 
-export { forward as GET, forward as POST, forward as PUT };
+export { forward as GET, forward as POST, forward as PUT, forward as DELETE };

@@ -9,6 +9,9 @@ final userStoreProvider = Provider<UserStore>((ref) => SecureUserStore());
 abstract interface class UserStore {
   Future<Map<String, dynamic>?> read();
   Future<void> save(Map<String, dynamic> user);
+
+  /// The number of the last rep who was signed in, also after they signed out.
+  Future<String?> lastNumber();
 }
 
 /// Shares its storage with the tokens, so signing out clears both.
@@ -22,5 +25,11 @@ class SecureUserStore implements UserStore {
   }
 
   @override
-  Future<void> save(Map<String, dynamic> user) => _storage.write(key: 'user', value: jsonEncode(user));
+  Future<void> save(Map<String, dynamic> user) async {
+    await _storage.write(key: 'user', value: jsonEncode(user));
+    await _storage.write(key: 'number', value: user['phone'] as String?);
+  }
+
+  @override
+  Future<String?> lastNumber() => _storage.read(key: 'number');
 }

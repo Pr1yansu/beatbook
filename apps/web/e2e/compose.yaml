@@ -1,0 +1,25 @@
+# Added to the main compose.yaml by scripts/e2e.sh. Paths start at the main file.
+services:
+  pretend:
+    image: node:24-alpine
+    command: node /pretend-provider.mjs
+    volumes:
+      - ./apps/web/e2e/pretend-provider.mjs:/pretend-provider.mjs:ro
+    ports:
+      - "127.0.0.1:${PRETEND_PORT}:9400"
+
+  api:
+    environment:
+      GOOGLE_CLIENT_ID: pretend
+      GOOGLE_CLIENT_SECRET: pretend
+      GITHUB_CLIENT_ID: pretend
+      GITHUB_CLIENT_SECRET: pretend
+      FACEBOOK_APP_ID: pretend
+      FACEBOOK_APP_SECRET: pretend
+      # The browser opens the first, the API calls the other two.
+      SPRING_APPLICATION_JSON: >-
+        {"beatbook": {"social": {"providers": {
+          "google": {"page": "http://localhost:${PRETEND_PORT}/agree", "token": "http://pretend:9400/token", "person": "http://pretend:9400/person"},
+          "github": {"page": "http://localhost:${PRETEND_PORT}/agree", "token": "http://pretend:9400/token", "person": "http://pretend:9400/person"},
+          "facebook": {"page": "http://localhost:${PRETEND_PORT}/agree", "token": "http://pretend:9400/token", "person": "http://pretend:9400/person"}
+        }}}}
